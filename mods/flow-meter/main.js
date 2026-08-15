@@ -89,7 +89,9 @@ function classify(name) {
 	else if (lower.includes("shaker")) kind = "shaker";
 	else if (lower.includes("launcher")) kind = "launcher";
 	else if (lower.includes("pipe")) kind = "pipe";
+	// The two ends of a pipe run: the pump draws liquid in, the vent releases it.
 	else if (lower.includes("pump")) kind = "pump";
+	else if (lower.includes("liquidvent") || lower.includes("vent")) kind = "liquid vent";
 	if (!kind) return null;
 
 	let direction = 0;
@@ -115,7 +117,9 @@ function classify(name) {
 	// the full four rows of the frame, which is what "moves elements inside"
 	// means - so it samples like a pipe rather than like a belt.
 	const cargo =
-		kind === "pipe" || kind === "pump" || kind === "clearing frame" ? CARGO_INSIDE : CARGO_ABOVE;
+		kind === "pipe" || kind === "pump" || kind === "liquid vent" || kind === "clearing frame"
+			? CARGO_INSIDE
+			: CARGO_ABOVE;
 	const vertical = kind === "launcher";
 
 	return { name, kind, direction, speed, cellsPerSecond, mark, cargo, vertical };
@@ -136,7 +140,19 @@ function detectAt(cell) {
 		const type = structure.type ?? structure.structureType;
 		const name = typeof type === "number" ? structureTypeNames[type] : type;
 		const found = classify(typeof name === "string" ? name : null);
-		if (found) return { ...found, source: "structure", raw: type };
+		if (found) {
+			// The game already walks the pipe network when one is built or cut, and
+			// records on each pump the vents it ends up feeding. Reading that back is
+			// free, and "this pump feeds nothing" is the most common plumbing mistake
+			// there is.
+			const vents = safe(() => structure.data?.connectedVents);
+			return {
+				...found,
+				source: "structure",
+				raw: type,
+				connectedVents: Array.isArray(vents) ? vents.length : null,
+			};
+		}
 	}
 
 	return null;
@@ -491,6 +507,15 @@ function FlowTooltip() {
 			: row("speed", `${cellsPerSecond.toFixed(2)} cells/s`),
 
 		row("run", `${run.length} cells`),
+
+		// Only pumps carry this, and only once the network has been walked.
+		target.connectedVents === null
+			? null
+			: row(
+					"feeds",
+					target.connectedVents === 1 ? "1 vent" : `${target.connectedVents} vents`,
+					target.connectedVents === 0 ? COLORS.warn : null,
+				),
 		row("load", `${(measurement.fill * 100).toFixed(0)}%`),
 		h("div", { style: { background: "rgba(255,255,255,0.09)", borderRadius: "2px", marginTop: "2px", marginBottom: "5px" } }, h("div", { style: barStyle(measurement.fill, COLORS.accent) })),
 
