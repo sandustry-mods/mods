@@ -4,8 +4,15 @@ Mods for Sandustry (Steam, full version 0.5.2), built on the game's official **S
 API. Each folder under `mods/` is one mod, loaded directly by the game.
 
 The game reads them from `~/Library/Application Support/sandustry/mods/` (macOS) or
-`%AppData%\sandustry\mods\` (Windows). This repository is the source of truth; see the
-README for how the two are kept in step.
+`%AppData%\sandustry\mods\` (Windows). This repository is the source of truth, and
+`npm run sync` keeps the two in step — check it before and after a session, because the
+game writes `workshop.json` on its side.
+
+**Do not symlink the mods folder.** It looks like the obvious answer and it fails
+silently-ish: the loader compares `candidate.folder` as given against a `realpath`'d
+manifest path, so every mod is rejected with `manifest_outside_folder`. `validatePreview`
+realpaths both sides and passes, which makes the failure look partial and confusing.
+Tested, reverted, documented — do not spend the afternoon on it again.
 
 ## Mods
 

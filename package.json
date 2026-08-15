@@ -5,8 +5,16 @@
   "license": "MIT",
   "private": true,
   "scripts": {
-    "validate": "node scripts/validate.js"
+    "validate": "node scripts/validate.js",
+    "sync": "node scripts/sync.js",
+    "sync:to-game": "node scripts/sync.js --to-game",
+    "sync:from-game": "node scripts/sync.js --from-game"
   },
-  "repository": { "type": "git", "url": "https://github.com/sandustry-mods/mods" },
-  "engines": { "node": ">=18" }
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sandustry-mods/mods"
+  },
+  "engines": {
+    "node": ">=18"
+  }
 }

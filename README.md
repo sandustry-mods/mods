@@ -22,6 +22,20 @@ macOS    ~/Library/Application Support/sandustry/mods/
 Windows  %AppData%\sandustry\mods\
 ```
 
+## Working on them
+
+The game reads mods from its own folder, so the repository and that folder have to be kept in step:
+
+```sh
+npm run sync              # what differs, in both directions
+npm run sync:to-game      # repository  ->  game folder
+npm run sync:from-game    # game folder ->  repository
+```
+
+`workshop.json` is never deleted by a sync — the game writes it, and it carries the published item id. Lose it and the next upload creates a duplicate Workshop entry instead of updating the existing one.
+
+> **Why not just symlink the folder?** Because the game rejects every mod if you do. Its loader checks that `modinfo.json` sits inside the mod folder by comparing the folder path *as given* against a `realpath`'d manifest path, and through a symlink those two never agree — every mod fails with `manifest_outside_folder`. Its `preview.png` check resolves both sides and works fine, so the two containment checks disagree with each other. Copying is the workaround until that is fixed.
+
 ## Conventions
 
 Every mod here follows two rules that are worth adopting more widely:
