@@ -30,6 +30,26 @@ Tested, reverted, documented — do not spend the afternoon on it again.
 Keep this table current — it is the only place the Workshop ids are written down
 outside each mod's own `workshop.json`.
 
+## Save Doctor (`docs/save-doctor/`)
+
+Not a mod: a static page that repairs story softlocks in `.save` files, served from GitHub
+Pages (`main` branch, `/docs` folder) at `https://sandustry-mods.github.io/mods/save-doctor/`.
+
+A `.save` is one line of JSON metadata, `\n`, then a gzip stream holding
+`{ store, wall, matrix, shadow, authorization }`. Story state is `store.mods.storyProgression`;
+the factory-level ceiling is `store.factoryLevelCap`, set by steps flagged `blocksFactoryLevel`
+and cleared when they complete. `store.factoryLevelBlockingStepId` is dead legacy.
+
+`engine.js` holds the rules as pure functions over `store` — the page and both test files load
+that one implementation. Its step table is transcribed from the `setSteps` call in the game's
+`dist/js/bundle.js`; **when the game adds story steps, that table is what goes stale.** Old step
+ids are migrated before any rule runs, otherwise a save from an older build looks like nothing
+was ever completed and the rules fire on phantom problems.
+
+Run `npm run test:save-doctor` after touching it. Repairs stay limited to lock state — never
+touch resources, tech or `store.integrity`, or this stops being a lock remover and becomes a
+cheat tool.
+
 ## Mod structure
 
 ```

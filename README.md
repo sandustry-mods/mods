@@ -65,6 +65,21 @@ For the API itself, there is a generated map of the whole surface — every meth
 
 Also here: [enabling the game's hidden debug menu](docs/debug-menu-guide.bbcode.txt), which needs no mods at all.
 
+## Save Doctor
+
+Not a mod — a page. **[Save Doctor](https://sandustry-mods.github.io/mods/save-doctor/)** reads a
+`.save` file, finds story softlocks in it and repairs them, entirely in your browser. The file is
+never uploaded anywhere.
+
+It exists because of one dead end in particular: a story step flagged `blocksFactoryLevel` pins
+`store.factoryLevelCap` to your current tier and is supposed to release it on completion. When the
+step completes and the cap survives, the story asks you to reach the next tier while the leftover
+cap makes that impossible — and the tech-tree unlock button is disabled by the same condition, so
+there is no way out from inside the game. Five more desync checks come with it.
+
+Only story-lock state is touched: resources, tech, achievements and `store.integrity` are left
+alone. Source and rules in [`docs/save-doctor`](docs/save-doctor).
+
 ## Status
 
 All eight are alpha. They work, and the descriptions state their limits honestly, but expect rough edges and breaking changes between versions. Bug reports and feedback are welcome.
