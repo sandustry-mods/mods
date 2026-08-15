@@ -57,6 +57,8 @@ It extracts the loader from your own installation on first run, into `.loader/` 
 
 ## Notes for anyone writing a mod
 
+**[Cookbook](docs/cookbook.md)** — "I want to do X" mapped to the mod here that already does it, and the trap that comes with it. **[`examples/starter`](examples/starter)** is a minimal skeleton to copy.
+
 [`CLAUDE.md`](CLAUDE.md) is the working notes behind these mods: the traps, the reasons behind non-obvious choices, and what the API does and does not allow. It is written for whoever picks the code up next.
 
 For the API itself, there is a generated map of the whole surface — every method a mod can reach, and the limits that are not documented anywhere: **[sandkit-surface-map](https://github.com/sandustry-mods/sandkit-surface-map)**.

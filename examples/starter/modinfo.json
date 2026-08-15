@@ -1,0 +1,40 @@
+{
+	"manifestVersion": 1,
+	"id": "example.starter",
+	"name": "Starter",
+	"version": "0.1.0",
+	"apiVersion": 1,
+	"entry": "main.js",
+	"author": "example",
+	"description": "A minimal Sandustry mod: a settings entry, a panel that draws in the world and nowhere else, and a timer. Copy this folder, rename it, and start deleting.\n\nNot meant to be published - it is a skeleton to build on.",
+	"dependencies": [],
+	"loadOrder": 0,
+	"configSchema": {
+		"enabled": {
+			"type": "boolean",
+			"default": true,
+			"labelKey": "Mod enabled",
+			"descriptionKey": "Turn the mod off without unsubscribing. Every behaviour checks this."
+		},
+		"label": {
+			"type": "choice",
+			"default": "hello",
+			"labelKey": "Panel text",
+			"descriptionKey": "Shown in the panel, to prove settings reach running code. Note the type: config fields are number, boolean or choice only - there is no free-text field.",
+			"options": [
+				{
+					"value": "hello",
+					"labelKey": "Hello"
+				},
+				{
+					"value": "starter",
+					"labelKey": "Starter"
+				},
+				{
+					"value": "ready",
+					"labelKey": "Ready"
+				}
+			]
+		}
+	}
+}

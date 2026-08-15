@@ -18,8 +18,13 @@ const os = require("os");
 const { execFileSync } = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
-const MODS = path.join(ROOT, "mods");
 const WORK = path.join(ROOT, ".loader");
+
+// Both trees hold real mods as far as the loader is concerned. examples/ is kept
+// out of mods/ so that sync.js never pushes it into the game folder, but it is
+// held to exactly the same standard - an example that does not load is worse
+// than no example.
+const ROOTS = [path.join(ROOT, "mods"), path.join(ROOT, "examples")];
 
 const LOADER_FILES = ["workshop-mods.js", "local-mod-publisher.js"];
 
@@ -121,28 +126,38 @@ function main() {
 	const publisher = require(path.join(WORK, "local-mod-publisher.js"));
 
 	const only = process.argv[2];
-	const folders = fs
-		.readdirSync(MODS)
-		.filter((n) => fs.statSync(path.join(MODS, n)).isDirectory())
-		.filter((n) => !only || n === only)
-		.sort();
+	const targets = [];
+	for (const root of ROOTS) {
+		if (!fs.existsSync(root)) continue;
+		for (const name of fs.readdirSync(root).sort()) {
+			const folder = path.join(root, name);
+			if (!fs.statSync(folder).isDirectory()) continue;
+			if (only && name !== only) continue;
+			targets.push({ name, folder, group: path.basename(root) });
+		}
+	}
 
-	if (folders.length === 0) {
-		console.error(only ? `No mod named "${only}" in mods/.` : "No mods found.");
+	if (targets.length === 0) {
+		console.error(only ? `No mod named "${only}".` : "No mods found.");
 		process.exit(1);
 	}
 
 	let failed = 0;
-	for (const folder of folders) {
-		const r = validate(path.join(MODS, folder), loader, publisher);
+	let group = null;
+	for (const target of targets) {
+		if (target.group !== group) {
+			group = target.group;
+			console.log(`\n${group}/`);
+		}
+		const r = validate(target.folder, loader, publisher);
 		const version = r.manifest ? `v${r.manifest.version}` : "";
 		const mark = r.problems.length === 0 ? "ok  " : "FAIL";
-		console.log(`${mark} ${r.name.padEnd(20)} ${version.padEnd(9)}${r.published ? "workshop" : "local"}`);
-		for (const p of r.problems) console.log(`       ${p}`);
+		console.log(`  ${mark} ${r.name.padEnd(20)} ${version.padEnd(9)}${r.published ? "workshop" : "local"}`);
+		for (const p of r.problems) console.log(`         ${p}`);
 		if (r.problems.length) failed++;
 	}
 
-	console.log(`\n${folders.length - failed}/${folders.length} passed`);
+	console.log(`\n${targets.length - failed}/${targets.length} passed`);
 	if (failed) process.exit(1);
 }
 
