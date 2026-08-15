@@ -1,0 +1,20 @@
+{
+	"manifestVersion": 1,
+	"id": "uolkx.creative-mode",
+	"name": "Creative Mode",
+	"version": "0.1.0",
+	"apiVersion": 1,
+	"entry": "main.js",
+	"author": "uolkx",
+	"description": "ALPHA - early version, expect rough edges and breaking changes between updates. Feedback and bug reports are very welcome.\n\nA creative and debugging toolbox in a single floating panel. Toggle it with Alt+C.\n\nCHEATS\n- Infinite energy: keeps your energy topped up instead of dumping one huge number, so the counter stays readable\n- Fly (hover mode)\n- Auto-reveal fog around the player\n- Move speed: 1x / 2x / 5x / 10x\n\nRESEARCH\n- Grant research points (artifacts) in +1 / +5 / +25 steps\n- Shows available and total found\n\nELEMENT BRUSH\n- Every element in the game, listed with its in-game colour\n- Filter tabs by matter type: solid, liquid, gas, slushy, powder\n- Paint or erase with an adjustable radius\n\nINSPECTOR\n- Live readout for the cell under your cursor: element type and name, cell id, velocity, terrain type and hp, structure\n- Current tick and energy\n- Dump button writes full game state to the devtools console (Ctrl+Shift+Backspace)\n\nUTILITIES\n- Teleport to cursor, unstuck to ground, reveal fog, grant energy\n\nHOTKEYS\nAlt+C panel, Alt+E infinite energy, Alt+B brush, Alt+R +1 research, Alt+T teleport, Alt+P dump\n\nNOTE\nLoading any mod marks the save as modded. Use a separate save if you care about a clean playthrough.",
+	"dependencies": [],
+	"loadOrder": 0,
+	"configSchema": {
+		"enabled": {
+			"type": "boolean",
+			"default": true,
+			"labelKey": "Mod enabled",
+			"descriptionKey": "Turn the mod off without unsubscribing. Hides the panel and disables every cheat and hotkey."
+		}
+	}
+}

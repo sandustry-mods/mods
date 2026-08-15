@@ -1,0 +1,58 @@
+# Sandustry mods
+
+**English** · [Русский](README.ru.md)
+
+Eight mods for [Sandustry](https://store.steampowered.com/app/2434350/Sandustry/), built on the game's official **Sandkit** API — no third-party loader, no patched `app.asar`. Subscribe on the Workshop and they load.
+
+| mod | what it does | Workshop |
+| --- | --- | --- |
+| [Steam Turbine Mk2](mods/steam-turbine-mk2) | A second tier of steam turbine that pays out several times the energy from the same steam. | [3783707406](https://steamcommunity.com/sharedfiles/filedetails/?id=3783707406) |
+| [Electric Thermal Buffers](mods/thermal-power) | Run Thermal Buffers on electricity instead of hauling lava and ice around. | [3783398003](https://steamcommunity.com/sharedfiles/filedetails/?id=3783398003) |
+| [Flow Meter](mods/flow-meter) | Throughput readout for belts and filters — how much is actually moving. | [3783111599](https://steamcommunity.com/sharedfiles/filedetails/?id=3783111599) |
+| [Power Monitor](mods/power-monitor) | A compact summary of whether your grid is winning or losing. | [3783239581](https://steamcommunity.com/sharedfiles/filedetails/?id=3783239581) |
+| [Mod Inspector](mods/mod-inspector) | Every mod you have loaded, in what order, and which ones failed. | [3783397350](https://steamcommunity.com/sharedfiles/filedetails/?id=3783397350) |
+| [Debug Toggle](mods/debug-toggle) | Switches for the game's own built-in debug tools. | [3783406459](https://steamcommunity.com/sharedfiles/filedetails/?id=3783406459) |
+| [Creative Mode](mods/creative-mode) | Cheats, an element brush and an inspector in one floating panel. | not published |
+| [Extra Video Settings](mods/extra-settings) | Graphics settings that already work in the game but have no control. | not published |
+
+Each mod is a folder the game loads directly. Copy one into your mods folder and it runs — no build step.
+
+```
+macOS    ~/Library/Application Support/sandustry/mods/
+Windows  %AppData%\sandustry\mods\
+```
+
+## Conventions
+
+Every mod here follows two rules that are worth adopting more widely:
+
+**A mod only appears in Options → Mods if it declares a non-empty `configSchema`.** That is the game's behaviour, not a choice.
+
+**The first setting is always `enabled`.** The game has no built-in way to switch a mod off without unsubscribing, so this stands in for one. [The reasoning and a proposal for making it a shared convention](docs/settings-and-enable-convention.md) ([ru](docs/settings-and-enable-convention.ru.md)).
+
+## Validating before you launch
+
+The game's own loader is plain CommonJS inside `app.asar`, so it can be called directly. That catches manifest errors, a missing `preview.png`, and the syntax mistakes that otherwise fail *silently* — an `import` in an entry throws `Unexpected token 'export'` and the mod simply never runs, with nothing in the UI to say so.
+
+```sh
+node scripts/validate.js              # every mod
+node scripts/validate.js flow-meter   # one of them
+```
+
+It extracts the loader from your own installation on first run, into `.loader/` (git-ignored). Set `SANDUSTRY_RESOURCES` if the game is somewhere unusual.
+
+## Notes for anyone writing a mod
+
+[`CLAUDE.md`](CLAUDE.md) is the working notes behind these mods: the traps, the reasons behind non-obvious choices, and what the API does and does not allow. It is written for whoever picks the code up next.
+
+For the API itself, there is a generated map of the whole surface — every method a mod can reach, and the limits that are not documented anywhere: **[sandkit-surface-map](../../../sandkit-surface-map)**.
+
+Also here: [enabling the game's hidden debug menu](docs/debug-menu-guide.bbcode.txt), which needs no mods at all.
+
+## Status
+
+All eight are alpha. They work, and the descriptions state their limits honestly, but expect rough edges and breaking changes between versions. Bug reports and feedback are welcome.
+
+## Licence
+
+MIT. Not affiliated with Sandustry or its developers.

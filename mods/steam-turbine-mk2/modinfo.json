@@ -1,0 +1,51 @@
+{
+	"manifestVersion": 1,
+	"id": "uolkx.steam-turbine-mk2",
+	"name": "Steam Turbine Mk2",
+	"version": "0.1.0",
+	"apiVersion": 1,
+	"entry": "main.js",
+	"workerEntry": "worker.js",
+	"author": "uolkx",
+	"description": "ALPHA - early version, expect rough edges and breaking changes between updates. Feedback and bug reports are very welcome.\n\nAdds a second tier of steam turbine that pulls more energy out of the same steam.\n\nA vanilla turbine takes the energy charge off every steam particle that passes through it - 10 per particle, once. The Mk2 is the same 4x4 machine on the same steam, it just converts that charge at a higher rate. At the default multiplier of 3 one Mk2 replaces three Mk1 turbines' worth of output without needing any extra steam or extra room.\n\nRESEARCH\nIt unlocks from its own node in the electricity branch, hanging off the vanilla Steam Turbine node, for 6000 gold by default. Both the cost and the multiplier are in this mod's settings.\n\nHOW IT BEHAVES\nIt is a conductor, not a battery - exactly like the vanilla turbine. It stores nothing itself, so wire it to a Power Brick or an Energy Connector network the same way. Steam that has already given up its charge stays depleted; the Mk2 does not revive it, it only pays out more for a fresh charge.\n\nIt sparks and sends a pulse of light down the wires as it generates, the same way a vanilla turbine does - and only when the network actually takes the energy, so a turbine that has gone quiet is telling you it is unwired or feeding something already full. The effects can be switched off in the settings.\n\nKNOWN LIMITATIONS\n- Switching the mod off makes existing Mk2 turbines inert, but leaves them standing. They stop touching steam entirely, so nothing is wasted while it is off.\n- Changing the multiplier applies immediately to all Mk2 turbines, including ones already built.\n- The research cost is only read when the tech tree is first built, so a changed cost needs a game restart.\n- Uninstalling the mod while Mk2 turbines are built leaves them in the save as an unknown structure type, which the game falls back to drawing as a plain block. Demolish them before unsubscribing.",
+	"dependencies": [],
+	"loadOrder": 0,
+	"configSchema": {
+		"enabled": {
+			"type": "boolean",
+			"default": true,
+			"labelKey": "Mod enabled",
+			"descriptionKey": "Turn the mod off without unsubscribing. Mk2 turbines stay built but stop extracting energy from steam, so the steam passes through with its charge intact."
+		},
+		"energyMultiplier": {
+			"type": "number",
+			"default": 3,
+			"min": 1,
+			"max": 20,
+			"step": 0.5,
+			"labelKey": "Energy multiplier",
+			"descriptionKey": "How much energy a Mk2 pays out per steam particle, relative to a vanilla turbine. 1 makes it identical to Mk1. Applies to turbines already built."
+		},
+		"researchCost": {
+			"type": "number",
+			"default": 6000,
+			"min": 0,
+			"max": 100000,
+			"step": 500,
+			"labelKey": "Research cost",
+			"descriptionKey": "Gold cost of the Mk2 tech node. The vanilla Steam Turbine costs 3000. Read once when the tech tree is built, so changing it needs a game restart."
+		},
+		"showEffects": {
+			"type": "boolean",
+			"default": true,
+			"labelKey": "Generation effects",
+			"descriptionKey": "Sparks and a flash at the turbine, and a pulse of light running along the wires to whatever stores the energy. Turn off on very large steam farms if it gets noisy."
+		},
+		"debugLog": {
+			"type": "boolean",
+			"default": false,
+			"labelKey": "Log to console",
+			"descriptionKey": "Prints per-turbine output to the developer console every few seconds. For troubleshooting."
+		}
+	}
+}

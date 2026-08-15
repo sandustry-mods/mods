@@ -1,0 +1,38 @@
+{
+	"manifestVersion": 1,
+	"id": "uolkx.extra-settings",
+	"name": "Extra Video Settings",
+	"version": "0.1.0",
+	"apiVersion": 1,
+	"entry": "main.js",
+	"author": "uolkx",
+	"description": "ALPHA - early version, expect rough edges and breaking changes between updates. Feedback and bug reports are very welcome.\n\nExposes graphics settings that already exist and work inside the game, but have no control in the options menu.\n\n- Disable shadows: turns off raycast shadow stepping in the lighting shader. This is the big one for performance on heavy scenes.\n- Disable background shader: skips the animated sky/background shader pass.\n- Lock sky colour: freezes the sky tint instead of cycling it.\n\nAll three are real engine settings. The game reads them every frame and applies them through shader uniforms - this mod is not faking anything or drawing over the screen, it just gives you the switch.\n\nFind them under this mod's settings in the mods menu. Changes apply immediately, no reload needed.\n\nIf you are chasing framerate, turn on Show FPS in the video options first so you can actually see what each toggle buys you.\n\nKNOWN LIMITATIONS\n- Settings are stored per mod, not in the game's own video options\n- Disable shaders exists as a label in the game files but has no implementation behind it, so it is not offered here",
+	"dependencies": [],
+	"loadOrder": 0,
+	"configSchema": {
+		"enabled": {
+			"type": "boolean",
+			"default": true,
+			"labelKey": "Mod enabled",
+			"descriptionKey": "Turn the mod off without unsubscribing. Restores the game's own graphics defaults."
+		},
+		"disableShadows": {
+			"type": "boolean",
+			"default": false,
+			"labelKey": "Disable shadows",
+			"descriptionKey": "Turns off raycast shadow stepping. Usually the largest framerate gain."
+		},
+		"disableBackgroundShader": {
+			"type": "boolean",
+			"default": false,
+			"labelKey": "Disable background shader",
+			"descriptionKey": "Skips the animated sky and background shader pass."
+		},
+		"lockSkyColor": {
+			"type": "boolean",
+			"default": false,
+			"labelKey": "Lock sky colour",
+			"descriptionKey": "Freezes the sky tint instead of cycling it over time."
+		}
+	}
+}

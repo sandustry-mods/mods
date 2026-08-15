@@ -1,0 +1,141 @@
+# Sandustry mods — uolkx
+
+Mods for Sandustry (Steam, full version 0.5.2), built on the game's official **Sandkit**
+API. Each folder under `mods/` is one mod, loaded directly by the game.
+
+The game reads them from `~/Library/Application Support/sandustry/mods/` (macOS) or
+`%AppData%\sandustry\mods\` (Windows). This repository is the source of truth; see the
+README for how the two are kept in step.
+
+## Mods
+
+| folder | id | what it does | Workshop |
+|---|---|---|---|
+| `creative-mode` | `uolkx.creative-mode` | cheats panel, element brush, inspector | not published |
+| `flow-meter` | `uolkx.flow-meter` | conveyor/filter throughput tooltip | 3783111599 |
+| `power-monitor` | `uolkx.power-monitor` | energy production/consumption summary | 3783239581 |
+| `extra-settings` | `uolkx.extra-settings` | exposes working but hidden graphics settings | not published |
+| `thermal-power` | `uolkx.thermal-power` | Thermal Buffers powered by electricity | 3783398003 |
+| `mod-inspector` | `uolkx.mod-inspector` | load report, failures, type-id drift | 3783397350 |
+| `debug-toggle` | `uolkx.debug-toggle` | switches for the game's built-in debug tools | 3783406459 |
+| `steam-turbine-mk2` | `uolkx.steam-turbine-mk2` | second-tier steam turbine, ×N energy per steam | 3783707406 |
+
+Keep this table current — it is the only place the Workshop ids are written down
+outside each mod's own `workshop.json`.
+
+## Mod structure
+
+```
+<folder>/
+  modinfo.json    manifest + configSchema (settings UI)
+  main.js         main-thread entry
+  preview.png     required before uploading to the Workshop
+  workshop.json   written by the game after publishing — never delete
+```
+
+The worker half is declared as `workerEntry` in the manifest and gets the same
+`new Function("__sandkit", …)` wrapper, but only the `SandkitWorkerApi` surface -
+no settings, no UI, no timers. `steam-turbine-mk2` is the one mod using it.
+
+`patches.json`, `config/`, `assets/`, `map/` are also supported but unused here so far.
+
+## Adding a new machine
+
+The game's own late-game structures - steam turbine, copper mold, energy connector,
+thermal relay - are built on this same public API, so `bundle.js` is the best
+reference implementation available. Grep it for the structure id and read what it does.
+
+- `structures.register({ id, name, description, categoryKey, buildModes, variants, render })`.
+  Passing `name`/`description` as plain strings auto-registers the
+  `structures|<id>|name` translation keys, so no manual `i18n.register` is needed.
+- Render `size` is in pixels and the grid is 4 px per cell: a 16×16 sprite is a
+  4×4-cell machine, which is why energy is credited at `4 * Math.floor(x / 4)`.
+- Mod structures get **string** type ids, and the numeric block-grid indices are
+  rebuilt from the structure list on load (`populateGridsFromStructures` runs after
+  mod init), so structures do not suffer the element/matter type-id drift. What they
+  do suffer: uninstalling the mod leaves built machines in the save as an unknown
+  type that falls back to a plain block.
+- Anything reacting to individual elements has to live in the worker - the main
+  thread never sees a particle move. `events.on("element:moved", …)` **requires** a
+  `{ guard: { elementType } }`; the simulation only emits the event at all when a
+  handler for that type exists.
+- Worker → main is `main.emitEvent(id, payload)` picked up by `events.on(id, …)`;
+  custom event payloads pass through unmapped. Main → worker has no messaging, so
+  push settings across a `shared.buffers` byte instead: `create()` on main at entry
+  top level, `require()` in the worker. The worker entry loads after every main
+  entry, and the buffer key is namespaced per mod on both sides.
+- Register the structure even when the mod's `enabled` setting is off, and gate the
+  behaviour instead. Skipping registration turns every already-built machine into an
+  unknown type, and entries only run once per process, so re-enabling would not
+  re-register even after a world reload.
+- `tech.registerNode(id, definition, { parentId })` hangs research off an existing
+  node and auto-places it in the first free grid slot below the parent. It throws on
+  a duplicate id, a missing parent or a full row - guard it, because a failed tech
+  node still leaves a working structure that simply has no way to unlock.
+- For per-machine settings there is `structures.registerPlacementConfig({ structureId,
+  fields })` - values land in `structure.data`, labels need translation keys for now.
+  For richer UI, register an overlay in the `hotbar` slot and act on `building:placed`.
+- The game's own generators get their sparks and their pulse-along-the-wire from
+  `energy.addBatch`, which mods do not have. `energy.addAtCell(x, y, amount, options)`
+  does read `options.onPathCharged` - so the wire pulse is available - but never calls
+  `onSourceAdded`, so the effect at the machine has to be raised by hand. It returns
+  the amount the network accepted, which is the right thing to gate effects on.
+  Throttle the pulse: `steam-turbine-mk2` copies vanilla's 250ms between waves and a
+  4-lights-per-tick budget, and its cascade lights are `priority: -1, noopIfFull: true`
+  so decoration can never evict a meaningful light.
+
+## Hard rules
+
+**Entries are plain scripts, not modules.** The game compiles them with
+`new Function("__sandkit", …)`. Top-level `await` is fine; `import`/`export` throw
+`Unexpected token 'export'` and the entry silently never runs.
+
+**Validate before launching the game.** Run it after every edit:
+
+```sh
+node scripts/validate.js              # all mods
+node scripts/validate.js flow-meter   # one
+```
+
+It drives the game's own loader — `loadCandidate` for the manifest and entries,
+`validatePreview` for the image — and compiles each entry through the same
+`new Function` wrapper the runtime uses, which is what catches the silent syntax
+failures. It also checks the `enabled`-first convention below. No game restart needed.
+
+**Gate UI on the scene.** Injected UI lives in the `global` overlay slot, which draws
+above the main menu too, and stays mounted after leaving a world. Check
+`api.scene.getActive()` (`MainMenu=1, Intro=2, Deploy=3, Game=4`) and write it as a
+hide-list, never a show-list — a wrong guess must not blank the UI everywhere.
+
+**Every mod has an `enabled` setting** as the first `configSchema` field, gating all
+behaviour. The game has no built-in way to disable a mod without unsubscribing, so this
+is a shared convention (documented in `~/sandustry-mod-settings-guide.md`). A mod only
+appears in Options → Mods if it declares a non-empty `configSchema`.
+
+**Never silence critical registrations.** `energy.registerType`, `structures.register`,
+`addProcessor` and event subscriptions cannot be undone at runtime, and `addProcessor`
+throws when the structure already has periodic processing. Wrapping these in a quiet
+`safe()` hid a total failure once — log loudly instead.
+
+## Style
+
+- Comments explain *why*, especially where the game's behaviour is surprising; the
+  reason a Thermal Buffer is a `conductor` and not `storage` is worth a sentence.
+- State the honest limits in the Workshop description. Estimates are labelled as
+  estimates, and known gaps get a `KNOWN LIMITATIONS` section.
+- Descriptions must match the code — after reworking `thermal-power` its description
+  still advertised a setting that no longer existed.
+
+## Publishing
+
+Upload from the game: **Mods → Local → Upload**. It reads `name`, `description` and
+`version` (as the change note) straight from `modinfo.json`, requires `preview.png`, and
+creates new items as **Unlisted** — visibility has to be switched to Public manually on
+the Workshop page. Bump `version` before re-uploading an existing mod. New items take a
+while to appear in Workshop listings; the direct link works immediately.
+
+## Reference
+
+- `~/sandkit.d.ts` — typed API surface (284 main + 88 worker methods)
+- `~/sandustry-mod-settings-guide.md` / `-ru.md` — settings + `enabled` convention
+- `~/sandustry-steam-guide.txt` — unlocking the game's built-in debug menu

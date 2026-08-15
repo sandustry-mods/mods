@@ -1,0 +1,20 @@
+{
+	"manifestVersion": 1,
+	"id": "uolkx.flow-meter",
+	"name": "Flow Meter",
+	"version": "0.1.1",
+	"apiVersion": 1,
+	"entry": "main.js",
+	"author": "uolkx",
+	"description": "ALPHA - early version, expect rough edges and breaking changes between updates. Feedback and bug reports are very welcome.\n\nEver wondered how much sand is actually moving on that belt, or how slow a filter really is? This adds a throughput readout on hover.\n\nPoint at a conveyor, filter or shaker and a tooltip shows:\n- Rated speed in cells per second\n- How full the line is running, with a load bar\n- Estimated items per second\n- What is riding on it, broken down by element with percentages\n\nToggle with Alt+M.\n\nHOW IT IS MEASURED\nThe meter samples a window of cells above the machine and combines how full it is with the machine's rated transport speed. It deliberately does not hook into element movement events, so it costs a few hundred array reads per refresh and does not affect your framerate.\n\nThis makes the items/sec figure an estimate rather than an exact count. It is meant for spotting a starved or backed-up line at a glance, not for precise accounting.\n\nKNOWN LIMITATIONS\n- Pumps show load and contents but no rated speed yet\n- Only horizontal belt transport is measured",
+	"dependencies": [],
+	"loadOrder": 0,
+	"configSchema": {
+		"enabled": {
+			"type": "boolean",
+			"default": true,
+			"labelKey": "Mod enabled",
+			"descriptionKey": "Turn the mod off without unsubscribing. The tooltip stops appearing entirely."
+		}
+	}
+}

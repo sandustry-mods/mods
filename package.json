@@ -1,0 +1,12 @@
+{
+  "name": "sandustry-mods",
+  "version": "1.0.0",
+  "description": "Mods for Sandustry, built on the official Sandkit API.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "validate": "node scripts/validate.js"
+  },
+  "repository": { "type": "git", "url": "https://github.com/sandustry-mods/mods" },
+  "engines": { "node": ">=18" }
+}

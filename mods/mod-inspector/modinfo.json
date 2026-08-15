@@ -1,0 +1,26 @@
+{
+	"manifestVersion": 1,
+	"id": "uolkx.mod-inspector",
+	"name": "Mod Inspector",
+	"version": "0.1.0",
+	"apiVersion": 1,
+	"entry": "main.js",
+	"author": "uolkx",
+	"description": "ALPHA - early version, expect rough edges and breaking changes between updates. Feedback and bug reports are very welcome.\n\nShows every mod you have loaded, in what order, and - most importantly - which ones failed and why.\n\nPress Alt+I in the main menu for a draggable panel listing each mod with:\n- Name, version, author, id, and whether it came from the Workshop or a local folder\n- Load status: loaded, failed or blocked, with the actual error text\n- Whether the mod exposes settings, so you know to look in Options - Mods\n- Load order, which matters when mods depend on each other\n\nIt also surfaces things the game keeps to itself:\n- Diagnostics with real error codes, like entry_compile_failed or dependency_execution_failed\n- Mods that your save was built with but that are not installed right now\n\nTYPE ID DRIFT DETECTION\nWhen a mod registers an element or a matter type, the game assigns the number automatically as max + 1. No mod can pin its own number. So if a mod adds or removes a type between versions, every number after it shifts - while your save still holds the old ones, and starts reading the wrong elements. Nothing warns you about this.\n\nThe inspector snapshots the id mapping into your save and compares it on later loads. If ids moved, it says so, names the types and shows old and new numbers.\n\nCOPY REPORT\nOne button turns everything above into plain text in a copyable dialog, ready to paste into a bug report.\n\nWHERE IT APPEARS\nThe panel is main-menu only, so it never covers your HUD while playing. Mods execute when a world loads, so the report exists from the moment you return to the menu. If a problem is found while playing, you get a notification pointing you there.\n\nWHY THIS EXISTS\nRight now, when a mod fails to load, nothing tells you. It simply does nothing, and you are left guessing whether it is broken, misconfigured or just subtle. This reads the load report the game already produces and puts it on screen.\n\nWHAT IT IS NOT\nThis cannot enable or disable other mods. Every mod is executed at world load before any of this runs, and there is no unload API - so nothing can switch another mod off after the fact. Mods that follow the shared \"enabled\" setting convention can be turned off in their own settings, and the inspector points out which ones support it.",
+	"dependencies": [],
+	"loadOrder": 0,
+	"configSchema": {
+		"enabled": {
+			"type": "boolean",
+			"default": true,
+			"labelKey": "Mod enabled",
+			"descriptionKey": "Turn the mod off without unsubscribing. Hides the panel entirely."
+		},
+		"openOnFailure": {
+			"type": "boolean",
+			"default": true,
+			"labelKey": "Open automatically on errors",
+			"descriptionKey": "Shows the panel by itself when a mod fails to load, so problems are not silent."
+		}
+	}
+}

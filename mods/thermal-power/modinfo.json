@@ -1,0 +1,56 @@
+{
+	"manifestVersion": 1,
+	"id": "uolkx.thermal-power",
+	"name": "Electric Thermal Buffers",
+	"version": "0.1.0",
+	"apiVersion": 1,
+	"entry": "main.js",
+	"author": "uolkx",
+	"description": "ALPHA - early version, expect rough edges and breaking changes between updates. Feedback and bug reports are very welcome.\n\nLets you run Thermal Buffers on electricity instead of hauling lava and ice around.\n\nShift + left click any Thermal Buffer to pick how it is powered:\n\n- HEAT/COLD - vanilla behaviour, charge it with the flamethrower or feed it adjacent lava and freezing ice\n- ELECTRIC - the buffer draws from your power grid and heats itself\n\nIn electric mode the buffer becomes a real node on the grid, so you power it the normal way: run Energy Connectors to it from a battery or a turbine. Once a second it takes what it needs, converts it to heat, and never feeds energy back into the network. A buffer that is not wired to anything will not heat and will not spend a thing.\n\nIt stops at a temperature ceiling - 1200 by default, above the vanilla cap of 1000 - and stops drawing power there, instead of draining your grid forever.\n\nHOW TO READ THE OUTLINES\nBuffers in electric mode are outlined in the world:\n- Blue - drawing power and heating\n- Green - at the temperature limit, idle\n- Amber - wired up, but the grid has nothing to give\n- Red - switched to electric and not connected to anything\n\nSo if a buffer is not heating, the colour tells you whether it is a wiring problem or a power problem.\n\nCONFIGURABLE\nHeating rate, energy cost per unit of heat and the temperature ceiling are all in this mod's settings. For reference, vanilla adjacent lava is worth +250 heat per second.\n\nNOTE\nVanilla heating still works in electric mode - adjacent lava and ice keep affecting the buffer. The mod adds an electric source, it does not disable the thermal one.\n\nKNOWN LIMITATIONS\n- Only Thermal Buffers are affected\n- The mode switch uses a confirmation dialog, since mods cannot add panels to structures\n- Turning the mod off takes effect immediately, but turning it back on needs a world reload, because grid registration only happens at load",
+	"dependencies": [],
+	"loadOrder": 0,
+	"configSchema": {
+		"enabled": {
+			"type": "boolean",
+			"default": true,
+			"labelKey": "Mod enabled",
+			"descriptionKey": "Turn the mod off without unsubscribing. Buffers keep their mode but stop drawing power. Reload the world after switching this back on."
+		},
+		"heatPerSecond": {
+			"type": "number",
+			"default": 60,
+			"labelKey": "Heat per second",
+			"descriptionKey": "How much temperature one second of electric heating adds. Vanilla lava is 250."
+		},
+		"energyPerHeat": {
+			"type": "number",
+			"default": 2,
+			"labelKey": "Energy per heat",
+			"descriptionKey": "Energy spent for each point of temperature. Higher means more expensive."
+		},
+		"maxTemperature": {
+			"type": "number",
+			"default": 1200,
+			"labelKey": "Maximum temperature",
+			"descriptionKey": "Electric heating stops here and the buffer stops drawing power. The game's own cap is 1000."
+		},
+		"debugLog": {
+			"type": "boolean",
+			"default": false,
+			"labelKey": "Log to console",
+			"descriptionKey": "Prints buffer state to the developer console every few seconds. For troubleshooting."
+		},
+		"highlightElectric": {
+			"type": "boolean",
+			"default": true,
+			"labelKey": "Outline electric buffers",
+			"descriptionKey": "Draws an outline around buffers running on electricity."
+		},
+		"backupReminder": {
+			"type": "boolean",
+			"default": true,
+			"labelKey": "Back up your save reminder",
+			"descriptionKey": "Shows a one-time reminder to back up your save. Switch back on to see it again."
+		}
+	}
+}

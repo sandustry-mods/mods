@@ -1,0 +1,7 @@
+# The game's own loader, extracted from the local install so validate.js can
+# drive it. Never committed - it is the game's code, not ours.
+.loader/
+*.asar
+
+node_modules/
+.DS_Store
