@@ -59,7 +59,7 @@ It extracts the loader from your own installation on first run, into `.loader/` 
 
 [`CLAUDE.md`](CLAUDE.md) is the working notes behind these mods: the traps, the reasons behind non-obvious choices, and what the API does and does not allow. It is written for whoever picks the code up next.
 
-For the API itself, there is a generated map of the whole surface — every method a mod can reach, and the limits that are not documented anywhere: **[sandkit-surface-map](../../../sandkit-surface-map)**.
+For the API itself, there is a generated map of the whole surface — every method a mod can reach, and the limits that are not documented anywhere: **[sandkit-surface-map](https://github.com/sandustry-mods/sandkit-surface-map)**.
 
 Also here: [enabling the game's hidden debug menu](docs/debug-menu-guide.bbcode.txt), which needs no mods at all.
 
