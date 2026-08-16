@@ -2,11 +2,12 @@
 
 **English** · [Русский](README.ru.md)
 
-Nine mods for [Sandustry](https://store.steampowered.com/app/2434350/Sandustry/), built on the game's official **Sandkit** API — no third-party loader, no patched `app.asar`. Subscribe on the Workshop and they load.
+Ten mods for [Sandustry](https://store.steampowered.com/app/2434350/Sandustry/), built on the game's official **Sandkit** API — no third-party loader, no patched `app.asar`. Subscribe on the Workshop and they load.
 
 | mod | what it does | Workshop |
 | --- | --- | --- |
 | [Steam Turbine Mk2](mods/steam-turbine-mk2) | A second tier of steam turbine that pays out several times the energy from the same steam. | [3783707406](https://steamcommunity.com/sharedfiles/filedetails/?id=3783707406) |
+| [Map Studio](mods/map-studio) | Generate your own world from a seed in the main menu and play it — and it unlocks the game's own hidden custom-map browser. | not published |
 | [Atomic Age](mods/atomic-age) | A full nuclear chain: silicon and acid chemistry, a uranium fuel cycle, and a reactor. [Guide](https://sandustry-mods.github.io/mods/atomic-age/) | [3784544373](https://steamcommunity.com/sharedfiles/filedetails/?id=3784544373) |
 | [Electric Thermal Buffers](mods/thermal-power) | Thermal Buffers on grid power, heating or chilling to a target — with a click panel on the machine and Filter-style build presets. | [3783398003](https://steamcommunity.com/sharedfiles/filedetails/?id=3783398003) |
 | [Flow Meter](mods/flow-meter) | Throughput readout for belts and filters — how much is actually moving. | [3783111599](https://steamcommunity.com/sharedfiles/filedetails/?id=3783111599) |

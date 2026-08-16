@@ -27,6 +27,7 @@ Tested, reverted, documented — do not spend the afternoon on it again.
 | `debug-toggle` | `uolkx.debug-toggle` | switches for the game's built-in debug tools | 3783406459 |
 | `steam-turbine-mk2` | `uolkx.steam-turbine-mk2` | second-tier steam turbine, ×N energy per steam | 3783707406 |
 | `atomic-age` | `uolkx.atomic-age` | nuclear chain: acid chemistry, uranium fuel cycle, reactor + turbine sections | 3784544373 |
+| `map-studio` | `uolkx.map-studio` | seed-based world generator, writes .custommap and plays it | not published |
 
 Keep this table current — it is the only place the Workshop ids are written down
 outside each mod's own `workshop.json`.
@@ -61,6 +62,38 @@ was ever completed and the rules fire on phantom problems.
 Run `npm run test:save-doctor` after touching it. Repairs stay limited to lock state — never
 touch resources, tech or `store.integrity`, or this stops being a lock remover and becomes a
 cheat tool.
+
+## Custom maps (`map-studio`)
+
+The game ships a **complete custom-map pipeline** and hides the door to it. Worth knowing
+before touching that mod, because none of it is in the mod API:
+
+- `~/Library/Application Support/sandustry/custom_maps/<id>.custommap` is JSON: a metadata
+  line, `\n`, then the full record — `{ id, name, seed, params, terrain, lights, lightsMeta,
+  sensors, authorization, wall, prefabPlacements, foliageClusters, wallCracks }`. The six
+  layers are **plain PNGs as data URLs**, so anything that can draw a PNG can make a world.
+- Reached through `window.electron.customMaps` (`save` / `load` / `list` / `delete`), which a
+  mod entry can call because it runs in the same renderer. Outside `apiVersion` — wrap it.
+- Started by navigating to `?custom_map=<id>`. That path **skips procedural generation
+  entirely**, which is why the mod never needs the game's own generator. Sibling params on the
+  same boot mechanism: `new_game`, `seed=`, `name=`, `external_map=`.
+- The game's own browse/play/delete screen exists and is gated on
+  `gameConfig.customMaps.showCustomMaps`, which ships `false`. Writing it live unhides it, then
+  `session.windows.customMapsScreen.open = true` + `ui.update(27)` opens it.
+- **Terrain blueprint colours are a fixed table read out of the parser** — white `Empty` (and
+  it records the surface height per column), `170,170,170` Stone, `0,0,255` Water, `102,204,255`
+  Ice, `255,0,0` a fixture marker, alpha 0 Fog, plus a table where one colour can carry a
+  background/foreground pair (`102,102,102` = open cave with a stone backdrop). Unknown colours
+  are dropped silently, so an invented colour becomes a hole in the world. Keep to `PALETTE`.
+- **Mods execute after terrain generation**, so a mod cannot influence the vanilla generator's
+  parameters for the world being loaded. Seed alone is reachable through `?new_game&seed=`.
+- The player is placed at cell **y = 200** by the new-world code, which does not consult the
+  map — so a generated surface must sit below that line or the player starts inside rock.
+
+`scripts/../mods/map-studio/main.js` can be run headless: the generator functions are plain
+JS over an `ImageData`, so a Node harness with a canvas stub renders a map to PNG and checks
+the colour histogram without launching the game. That is how the ore density and the cave
+threshold were tuned.
 
 ## Mod structure
 

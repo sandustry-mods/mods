@@ -1,0 +1,26 @@
+{
+	"manifestVersion": 1,
+	"id": "uolkx.map-studio",
+	"name": "Map Studio",
+	"version": "0.1.0",
+	"apiVersion": 1,
+	"entry": "main.js",
+	"author": "uolkx",
+	"description": "ALPHA - early version, expect rough edges and breaking changes between updates. Feedback and bug reports are very welcome.\n\nGenerate your own worlds from a seed and play them, without leaving the main menu. Press Alt+K in the menu.\n\nWHAT YOU GET\nA panel with the knobs a world generator should have:\n- Seed - type one or roll a random one. The same seed always makes the same world, on any machine.\n- Size - 1024, 2048 or 3840 squared (the last is the size of the vanilla world)\n- Biome - temperate, frozen or volcanic\n- Caves, ore richness, water level and relief, as sliders\n\nPress Generate and watch the world appear as a preview image. Save it, or Save & play to drop straight into it.\n\nIT ALSO UNLOCKS THE GAME'S OWN MAP BROWSER\nSandustry already ships a custom maps screen - browse, play, delete - that is switched off in its configuration. This mod switches it on, so your generated worlds are listed there too, and the Browser button opens it.\n\nHOW IT WORKS\nThe game can already load a world from a custom map file, and that file is six ordinary PNG layers plus some metadata. This mod draws those layers itself and hands the finished file to the game, so nothing is patched and the game's own loader does the work. Worlds are written to the custom_maps folder in your Sandustry user data, as .custommap files you can copy and share like a save.\n\nKNOWN LIMITATIONS\n- Generated worlds contain no story prefabs: no ruins, no boiler, no rocket. Story progression is not expected to work in one - treat these as sandbox and factory-building worlds.\n- Decorative layers the game's own generator fills in - background walls, foliage clusters, wall cracks - are left empty, so a generated world looks plainer underground than the handmade one.\n- Saving needs the desktop version of the game; the panel says so when the bridge is unavailable.\n- Generating a 3840 squared world takes a while and a lot of memory. Start with 2048.\n- The custom map screen and the file writing use game mechanisms that sit outside the mod API's compatibility promise. If a game update changes them, the mod reports it instead of breaking the game.",
+	"dependencies": [],
+	"loadOrder": 0,
+	"configSchema": {
+		"enabled": {
+			"type": "boolean",
+			"default": true,
+			"labelKey": "Mod enabled",
+			"descriptionKey": "Turn the mod off without unsubscribing. Hides the panel and leaves the game's map browser alone."
+		},
+		"unhideBrowser": {
+			"type": "boolean",
+			"default": true,
+			"labelKey": "Unlock the game's map browser",
+			"descriptionKey": "Switches on Sandustry's own custom maps screen, which ships disabled. Takes effect on the next game start."
+		}
+	}
+}
