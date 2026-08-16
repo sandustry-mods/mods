@@ -11,7 +11,7 @@ Nine mods for [Sandustry](https://store.steampowered.com/app/2434350/Sandustry/)
 | [Electric Thermal Buffers](mods/thermal-power) | Run Thermal Buffers on electricity instead of hauling lava and ice around. | [3783398003](https://steamcommunity.com/sharedfiles/filedetails/?id=3783398003) |
 | [Flow Meter](mods/flow-meter) | Throughput readout for belts and filters — how much is actually moving. | [3783111599](https://steamcommunity.com/sharedfiles/filedetails/?id=3783111599) |
 | [Power Monitor](mods/power-monitor) | A compact summary of whether your grid is winning or losing. | [3783239581](https://steamcommunity.com/sharedfiles/filedetails/?id=3783239581) |
-| [Mod Inspector](mods/mod-inspector) | Every mod you have loaded, in what order, and which ones failed. | [3783397350](https://steamcommunity.com/sharedfiles/filedetails/?id=3783397350) |
+| [Mod Inspector](mods/mod-inspector) | Every mod you have loaded and why it failed, a Workshop dashboard with votes and visibility, one-click local-mod upload. | [3783397350](https://steamcommunity.com/sharedfiles/filedetails/?id=3783397350) |
 | [Debug Toggle](mods/debug-toggle) | Switches for the game's own built-in debug tools. | [3783406459](https://steamcommunity.com/sharedfiles/filedetails/?id=3783406459) |
 | [Creative Mode](mods/creative-mode) | Cheats, an element brush and an inspector in one floating panel. | not published |
 | [Extra Video Settings](mods/extra-settings) | Graphics settings that already work in the game but have no control. | not published |

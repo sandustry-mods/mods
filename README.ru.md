@@ -11,7 +11,7 @@
 | [Electric Thermal Buffers](mods/thermal-power) | Термобуферы на электричестве вместо таскания лавы и льда. | [3783398003](https://steamcommunity.com/sharedfiles/filedetails/?id=3783398003) |
 | [Flow Meter](mods/flow-meter) | Показывает реальную пропускную способность лент и фильтров. | [3783111599](https://steamcommunity.com/sharedfiles/filedetails/?id=3783111599) |
 | [Power Monitor](mods/power-monitor) | Компактная сводка: сеть в плюсе или в минусе. | [3783239581](https://steamcommunity.com/sharedfiles/filedetails/?id=3783239581) |
-| [Mod Inspector](mods/mod-inspector) | Какие моды загружены, в каком порядке и какие упали. | [3783397350](https://steamcommunity.com/sharedfiles/filedetails/?id=3783397350) |
+| [Mod Inspector](mods/mod-inspector) | Какие моды загружены и почему упали, дашборд Workshop с голосами и видимостью, публикация локальных модов в один клик. | [3783397350](https://steamcommunity.com/sharedfiles/filedetails/?id=3783397350) |
 | [Debug Toggle](mods/debug-toggle) | Переключатели встроенных отладочных инструментов игры. | [3783406459](https://steamcommunity.com/sharedfiles/filedetails/?id=3783406459) |
 | [Creative Mode](mods/creative-mode) | Читы, кисть элементов и инспектор в одной плавающей панели. | не опубликован |
 | [Extra Video Settings](mods/extra-settings) | Настройки графики, которые в игре работают, но не имеют элемента управления. | не опубликован |

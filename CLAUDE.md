@@ -23,7 +23,7 @@ Tested, reverted, documented — do not spend the afternoon on it again.
 | `power-monitor` | `uolkx.power-monitor` | energy production/consumption summary | 3783239581 |
 | `extra-settings` | `uolkx.extra-settings` | exposes working but hidden graphics settings | not published |
 | `thermal-power` | `uolkx.thermal-power` | Thermal Buffers powered by electricity | 3783398003 |
-| `mod-inspector` | `uolkx.mod-inspector` | load report, failures, type-id drift | 3783397350 |
+| `mod-inspector` | `uolkx.mod-inspector` | load report, failures, type-id drift, Workshop dashboard, local upload | 3783397350 |
 | `debug-toggle` | `uolkx.debug-toggle` | switches for the game's built-in debug tools | 3783406459 |
 | `steam-turbine-mk2` | `uolkx.steam-turbine-mk2` | second-tier steam turbine, ×N energy per steam | 3783707406 |
 | `atomic-age` | `uolkx.atomic-age` | nuclear chain: acid chemistry, uranium fuel cycle, reactor + turbine sections | 3784544373 |
