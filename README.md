@@ -8,7 +8,7 @@ Nine mods for [Sandustry](https://store.steampowered.com/app/2434350/Sandustry/)
 | --- | --- | --- |
 | [Steam Turbine Mk2](mods/steam-turbine-mk2) | A second tier of steam turbine that pays out several times the energy from the same steam. | [3783707406](https://steamcommunity.com/sharedfiles/filedetails/?id=3783707406) |
 | [Atomic Age](mods/atomic-age) | A full nuclear chain: silicon and acid chemistry, a uranium fuel cycle, and a reactor. [Guide](https://sandustry-mods.github.io/mods/atomic-age/) | [3784544373](https://steamcommunity.com/sharedfiles/filedetails/?id=3784544373) |
-| [Electric Thermal Buffers](mods/thermal-power) | Run Thermal Buffers on electricity instead of hauling lava and ice around. | [3783398003](https://steamcommunity.com/sharedfiles/filedetails/?id=3783398003) |
+| [Electric Thermal Buffers](mods/thermal-power) | Thermal Buffers on grid power, heating or chilling to a target — with a click panel on the machine and Filter-style build presets. | [3783398003](https://steamcommunity.com/sharedfiles/filedetails/?id=3783398003) |
 | [Flow Meter](mods/flow-meter) | Throughput readout for belts and filters — how much is actually moving. | [3783111599](https://steamcommunity.com/sharedfiles/filedetails/?id=3783111599) |
 | [Power Monitor](mods/power-monitor) | A compact summary of whether your grid is winning or losing. | [3783239581](https://steamcommunity.com/sharedfiles/filedetails/?id=3783239581) |
 | [Mod Inspector](mods/mod-inspector) | Every mod you have loaded and why it failed, a Workshop dashboard with votes and visibility, one-click local-mod upload. | [3783397350](https://steamcommunity.com/sharedfiles/filedetails/?id=3783397350) |
