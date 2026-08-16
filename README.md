@@ -67,6 +67,19 @@ For the API itself, there is a generated map of the whole surface — every meth
 
 Also here: [enabling the game's hidden debug menu](docs/debug-menu-guide.bbcode.txt), which needs no mods at all.
 
+## Map Studio — the world editor
+
+Not only a mod — also a page. **[Map Studio](https://sandustry-mods.github.io/mods/map-studio/)**
+generates a Sandustry world from a seed in your browser, lets you paint on it with the game's own
+terrain palette, and hands it back to the game two ways: a **share code** (seed plus sliders, pasted
+into the in-game panel) or a **`.custommap` file** dropped into your `custom_maps` folder.
+
+The generator lives in one file, [`docs/map-studio/generator.js`](docs/map-studio/generator.js). The
+page loads it; the mod carries a verbatim copy because a mod entry cannot import anything, and
+`npm run test:map-studio` renders worlds with both and compares them byte for byte. That is what
+makes a share code trustworthy — it is only a seed and nine numbers, so two generators disagreeing by
+one constant would silently open a different world on each side.
+
 ## Save Doctor
 
 Not a mod — a page. **[Save Doctor](https://sandustry-mods.github.io/mods/save-doctor/)** reads a

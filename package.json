@@ -5,12 +5,14 @@
   "license": "MIT",
   "private": true,
   "scripts": {
-    "validate": "node scripts/validate.js",
-    "test:save-doctor": "node docs/save-doctor/test-synthetic.mjs",
     "docs:atomic-age": "node scripts/build-atomic-age-docs.js",
     "sync": "node scripts/sync.js",
+    "sync:from-game": "node scripts/sync.js --from-game",
+    "sync:map-generator": "node scripts/sync-map-generator.js",
     "sync:to-game": "node scripts/sync.js --to-game",
-    "sync:from-game": "node scripts/sync.js --from-game"
+    "test:map-studio": "node docs/map-studio/test.mjs",
+    "test:save-doctor": "node docs/save-doctor/test-synthetic.mjs",
+    "validate": "node scripts/validate.js"
   },
   "repository": {
     "type": "git",

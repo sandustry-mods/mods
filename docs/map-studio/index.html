@@ -1,0 +1,1115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandustry Map Studio</title>
+<meta name="description" content="Generate and hand-edit Sandustry worlds in your browser, then play them: export a .custommap file or copy a share code into the in-game panel.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230e1014'/%3E%3Crect y='4' width='16' height='2' fill='%2356a854'/%3E%3Crect y='6' width='16' height='10' fill='%23707480'/%3E%3Crect x='3' y='9' width='3' height='3' fill='%231a1e26'/%3E%3Crect x='9' y='11' width='4' height='3' fill='%231a1e26'/%3E%3Crect x='10' y='7' width='2' height='2' fill='%23ce6c2c'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #0b0e13;
+  --panel: #12161e;
+  --panel-2: #171c26;
+  --line: rgba(150,170,200,0.22);
+  --text: #dde5ee;
+  --dim: #8ba3ba;
+  --accent: #8cc4ff;
+  --good: #7fe0a0;
+  --bad: #ff8f8f;
+  --warm: #ffc46b;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+h1 { font-size: 13px; margin: 0; letter-spacing: 0.08em; color: var(--accent); font-weight: 600; }
+h2 { font-size: 9px; margin: 0 0 6px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); font-weight: 600; }
+a { color: var(--accent); }
+
+/* ---------- chrome ---------- */
+header {
+  display: flex; align-items: center; gap: 14px;
+  padding: 8px 14px; border-bottom: 1px solid var(--line);
+  background: var(--panel); flex: 0 0 auto; flex-wrap: wrap;
+}
+header .grow { flex: 1 1 auto; }
+.sub { color: var(--dim); font-size: 11px; }
+
+main { flex: 1 1 auto; display: flex; min-height: 0; }
+aside {
+  width: 250px; flex: 0 0 auto; background: var(--panel);
+  border-right: 1px solid var(--line); overflow-y: auto; padding: 12px;
+}
+aside.right { border-right: none; border-left: 1px solid var(--line); width: 232px; }
+section { margin-bottom: 16px; }
+
+#stage { flex: 1 1 auto; position: relative; min-width: 0; background: #06080c; overflow: hidden; }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+#stage.panning #view { cursor: grabbing; }
+
+/* ---------- controls ---------- */
+label.field { display: block; margin-bottom: 9px; }
+label.field > span { display: block; color: var(--dim); font-size: 9px; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 3px; }
+input[type=text], input[type=number], select {
+  width: 100%; padding: 5px 7px; background: #05070a; color: var(--text);
+  border: 1px solid var(--line); border-radius: 4px; font: inherit;
+}
+input[type=range] { width: 100%; accent-color: #5b9ad6; }
+button {
+  padding: 6px 10px; background: rgba(255,255,255,0.06); color: var(--text);
+  border: 1px solid var(--line); border-radius: 4px; font: inherit; cursor: pointer;
+}
+button:hover:not(:disabled) { background: rgba(255,255,255,0.12); }
+button:disabled { opacity: 0.4; cursor: default; }
+button.primary { background: rgba(127,224,160,0.14); border-color: var(--good); color: var(--good); }
+button.on { background: rgba(140,196,255,0.18); border-color: var(--accent); color: var(--accent); }
+.row { display: flex; gap: 5px; }
+.row > * { flex: 1 1 0; min-width: 0; }
+.row.tight { gap: 3px; }
+.stack { display: flex; flex-direction: column; gap: 5px; }
+
+/* ---------- palette ---------- */
+.palette { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px; }
+.swatch {
+  display: flex; align-items: center; gap: 5px; padding: 3px 5px;
+  background: rgba(255,255,255,0.04); border: 1px solid transparent;
+  border-radius: 3px; cursor: pointer; font-size: 10px; overflow: hidden;
+}
+.swatch:hover { background: rgba(255,255,255,0.1); }
+.swatch.on { border-color: var(--accent); background: rgba(140,196,255,0.16); }
+.swatch i { width: 11px; height: 11px; flex: 0 0 auto; border-radius: 2px; border: 1px solid rgba(0,0,0,0.6); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12); }
+.swatch span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- readouts ---------- */
+.note { color: var(--dim); font-size: 10px; line-height: 1.45; }
+.note.bad { color: var(--bad); }
+.note.good { color: var(--good); }
+.note.warm { color: var(--warm); }
+.stat { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; }
+.stat b { font-weight: 500; }
+.bar { height: 5px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+.bar > i { display: block; height: 100%; background: var(--accent); width: 0; }
+
+#hud {
+  position: absolute; left: 10px; bottom: 10px; padding: 5px 9px;
+  background: rgba(6,8,12,0.85); border: 1px solid var(--line); border-radius: 4px;
+  font-size: 10px; color: var(--dim); pointer-events: none; white-space: pre;
+}
+#busy {
+  position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+  background: rgba(6,8,12,0.75); flex-direction: column; gap: 10px; z-index: 5;
+}
+#busy.on { display: flex; }
+#busy .bar { width: 260px; }
+
+#drop {
+  position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+  background: rgba(6,8,12,0.85); border: 2px dashed var(--accent); z-index: 6; color: var(--accent);
+}
+#drop.on { display: flex; }
+
+footer {
+  flex: 0 0 auto; padding: 6px 14px; border-top: 1px solid var(--line);
+  background: var(--panel); color: var(--dim); font-size: 10px;
+  display: flex; gap: 14px; flex-wrap: wrap;
+}
+kbd {
+  background: rgba(255,255,255,0.08); border: 1px solid var(--line);
+  border-radius: 3px; padding: 0 4px; font: inherit; font-size: 9px;
+}
+@media (max-width: 900px) {
+  main { flex-direction: column; }
+  aside, aside.right { width: auto; border: none; border-bottom: 1px solid var(--line); max-height: 40vh; }
+  #stage { min-height: 300px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>MAP&nbsp;STUDIO</h1>
+  <span class="sub">worlds for Sandustry — generate, edit, play</span>
+  <span class="grow"></span>
+  <span class="sub" id="sizeLabel">—</span>
+  <button id="btnFit">Fit</button>
+  <button id="btnZoomOut">−</button>
+  <button id="btnZoomIn">+</button>
+</header>
+
+<main>
+  <!-- ---------------- left: generation ---------------- -->
+  <aside>
+    <section>
+      <h2>World</h2>
+      <label class="field"><span>Name</span><input type="text" id="name" placeholder="My world"></label>
+      <label class="field"><span>Seed</span></label>
+      <div class="row" style="margin-top:-6px">
+        <input type="text" id="seed">
+        <button id="btnRoll" style="flex:0 0 auto" title="Random seed">⟳</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Size</h2>
+      <div class="row tight" id="sizes"></div>
+      <p class="note" style="margin:6px 0 0">3840² is the size of the vanilla world and takes a few seconds.</p>
+    </section>
+
+    <section>
+      <h2>Biome</h2>
+      <div class="row tight" id="biomes"></div>
+    </section>
+
+    <section>
+      <h2>Terrain</h2>
+      <div id="sliders"></div>
+    </section>
+
+    <section>
+      <h2>Generate</h2>
+      <div class="stack">
+        <button id="btnGenerate" class="primary">Generate world</button>
+        <p class="note" id="genNote">Generating replaces everything, including painting.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Share code</h2>
+      <div class="stack">
+        <input type="text" id="code" spellcheck="false" placeholder="SMS1:…">
+        <div class="row">
+          <button id="btnCopyCode">Copy</button>
+          <button id="btnLoadCode">Load</button>
+        </div>
+        <p class="note">Paste this into the in-game panel and it rebuilds the identical world. It carries the settings above — not hand-painted edits.</p>
+      </div>
+    </section>
+  </aside>
+
+  <!-- ---------------- centre: canvas ---------------- -->
+  <div id="stage">
+    <canvas id="view"></canvas>
+    <div id="hud">no world yet</div>
+    <div id="busy"><div id="busyLabel" class="note">working…</div><div class="bar"><i id="busyBar"></i></div></div>
+    <div id="drop">drop a .custommap here</div>
+  </div>
+
+  <!-- ---------------- right: tools ---------------- -->
+  <aside class="right">
+    <section>
+      <h2>Tool</h2>
+      <div class="row tight" id="tools"></div>
+      <label class="field" style="margin-top:8px"><span id="brushLabel">Brush 6</span>
+        <input type="range" id="brush" min="1" max="60" value="6">
+      </label>
+      <label class="field"><span>Overlays</span></label>
+      <div class="row tight" style="margin-top:-6px">
+        <button id="btnGuides" class="on" title="Spawn line, sea level, artifacts and lights">Guides</button>
+        <button id="btnUndo" title="Ctrl+Z">Undo</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Paint</h2>
+      <div class="palette" id="palette"></div>
+      <p class="note" id="paintHint" style="margin-top:6px"></p>
+    </section>
+
+    <section>
+      <h2>Checks</h2>
+      <div id="checks" class="note">Generate a world to run the checks.</div>
+    </section>
+
+    <section>
+      <h2>Composition</h2>
+      <div id="stats" class="note">—</div>
+    </section>
+
+    <section>
+      <h2>Take it to the game</h2>
+      <div class="stack">
+        <button id="btnExport" class="primary">Download .custommap</button>
+        <button id="btnImport">Open a .custommap</button>
+        <input type="file" id="file" accept=".custommap,application/json" hidden>
+        <p class="note" id="exportNote">Put the file in your Sandustry <code>custom_maps</code> folder, then start it from the in-game map browser.</p>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<footer>
+  <span><kbd>B</kbd> brush · <kbd>G</kbd> fill · <kbd>I</kbd> pick · <kbd>[</kbd> <kbd>]</kbd> size · <kbd>space</kbd>+drag pan · <kbd>ctrl</kbd>+<kbd>Z</kbd> undo</span>
+  <span class="grow"></span>
+  <span>Not affiliated with Sandustry or its developers.</span>
+</footer>
+
+<script src="generator.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var Gen = window.MapStudioGen;
+
+  // ---------------------------------------------------------------- state
+  //
+  // The blueprint buffer is the source of truth: exactly the pixels that go
+  // into the exported PNG, in the game's own colours. `display` is a second
+  // canvas holding the same map in readable tones - it is what gets drawn to
+  // screen, and painting keeps the two in step. Recolouring on every frame
+  // instead would mean touching sixteen million pixels per pan.
+  var world = null; // { params, seedText, ctx, data, display, lights, sensors }
+  var view = { x: 0, y: 0, scale: 1 };
+  var tool = "brush";
+  var paintKey = "stone";
+  var brush = 6;
+  var guides = true;
+  var undoStack = [];
+
+  var el = {};
+  ["view","hud","busy","busyLabel","busyBar","drop","name","seed","code","sizes","biomes","sliders",
+   "tools","palette","brush","brushLabel","checks","stats","sizeLabel","file","paintHint","genNote","exportNote",
+   "btnGenerate","btnRoll","btnCopyCode","btnLoadCode","btnExport","btnImport","btnFit","btnZoomIn",
+   "btnZoomOut","btnGuides","btnUndo","stage"].forEach(function (id) { el[id] = document.getElementById(id); });
+
+  var params = Gen.defaults();
+  var canvas = el.view;
+  var ctx2d = canvas.getContext("2d");
+
+  function rgb(c) { return "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")"; }
+  function randomSeed() { return Math.random().toString(36).substring(2, 10); }
+
+  // ---------------------------------------------------------------- controls
+
+  var SLIDERS = [
+    { key: "relief", label: "Relief", min: 20, max: 200, step: 5, format: function (v) { return v + " cells"; } },
+    { key: "caves", label: "Caves", min: 0.2, max: 1, step: 0.05, format: pct },
+    { key: "caveStyle", label: "Cave style", min: 0, max: 1, step: 0.05, format: function (v) { return v < 0.34 ? "tunnels" : v > 0.66 ? "caverns" : "mixed"; } },
+    { key: "ore", label: "Ore", min: 0, max: 1, step: 0.05, format: pct },
+    { key: "water", label: "Water", min: 0, max: 0.6, step: 0.05, format: function (v) { return Math.round(v * 100) + "% flooded"; } },
+    { key: "soil", label: "Soil depth", min: 0.01, max: 0.08, step: 0.005, format: pct }
+  ];
+  function pct(v) { return Math.round(v * 100) + "%"; }
+
+  // Rebuilt from `params` every time a button changes it, so the controls can
+  // never disagree with the share code. Cheap: a few dozen elements.
+  function buildControls() {
+    el.sizes.innerHTML = "";
+    el.biomes.innerHTML = "";
+    el.sliders.innerHTML = "";
+    el.tools.innerHTML = "";
+    el.palette.innerHTML = "";
+
+    Gen.SIZES.forEach(function (size) {
+      var b = document.createElement("button");
+      b.textContent = size + "²";
+      b.onclick = function () {
+        params = Gen.normalise(Object.assign({}, params, { width: size, height: size }));
+        buildControls();
+      };
+      if (params.width === size) b.className = "on";
+      el.sizes.appendChild(b);
+    });
+
+    Gen.BIOMES.forEach(function (biome) {
+      var b = document.createElement("button");
+      b.textContent = biome;
+      b.onclick = function () {
+        params = Gen.normalise(Object.assign({}, params, { biome: biome }));
+        buildControls();
+      };
+      if (params.biome === biome) b.className = "on";
+      el.biomes.appendChild(b);
+    });
+
+    SLIDERS.forEach(function (spec) {
+      var label = document.createElement("label");
+      label.className = "field";
+      var caption = document.createElement("span");
+      caption.textContent = spec.label + "  " + spec.format(params[spec.key]);
+      var input = document.createElement("input");
+      input.type = "range";
+      input.min = spec.min; input.max = spec.max; input.step = spec.step;
+      input.value = params[spec.key];
+      input.oninput = function () {
+        params = Gen.normalise(Object.assign({}, params, { [spec.key]: Number(input.value) }));
+        caption.textContent = spec.label + "  " + spec.format(params[spec.key]);
+        refreshCode();
+      };
+      label.appendChild(caption);
+      label.appendChild(input);
+      el.sliders.appendChild(label);
+    });
+
+    ["brush", "fill", "pick"].forEach(function (name) {
+      var b = document.createElement("button");
+      b.textContent = name;
+      b.onclick = function () { setTool(name); };
+      b.dataset.tool = name;
+      if (tool === name) b.className = "on";
+      el.tools.appendChild(b);
+    });
+
+    Gen.PALETTE_INFO.forEach(function (entry) {
+      var s = document.createElement("div");
+      s.className = "swatch" + (entry.key === paintKey ? " on" : "");
+      s.dataset.key = entry.key;
+      s.title = entry.hint;
+      var dot = document.createElement("i");
+      dot.style.background = rgb(Gen.SKIN[entry.key] || Gen.PALETTE[entry.key]);
+      var text = document.createElement("span");
+      text.textContent = entry.label;
+      s.appendChild(dot); s.appendChild(text);
+      s.onclick = function () { setPaint(entry.key); };
+      el.palette.appendChild(s);
+    });
+
+    setPaint(paintKey);
+    refreshCode();
+  }
+
+  buildControls();
+
+  function setTool(name) {
+    tool = name;
+    Array.prototype.forEach.call(el.tools.children, function (b) {
+      b.className = b.dataset.tool === name ? "on" : "";
+    });
+  }
+
+  function setPaint(key) {
+    paintKey = key;
+    Array.prototype.forEach.call(el.palette.children, function (s) {
+      s.className = "swatch" + (s.dataset.key === key ? " on" : "");
+    });
+    var info = Gen.PALETTE_INFO.filter(function (e) { return e.key === key; })[0];
+    el.paintHint.textContent = info ? info.hint : "";
+  }
+
+  function refreshCode() {
+    el.code.value = Gen.encodeShare(params, el.seed.value || "");
+  }
+
+  // ---------------------------------------------------------------- generate
+
+  function busy(on, label, progress) {
+    el.busy.className = on ? "on" : "";
+    if (label) el.busyLabel.textContent = label;
+    el.busyBar.style.width = Math.round((progress || 0) * 100) + "%";
+  }
+
+  function frame() { return new Promise(function (r) { requestAnimationFrame(function () { r(); }); }); }
+
+  async function generate() {
+    var seedText = (el.seed.value || "").trim() || randomSeed();
+    el.seed.value = seedText;
+    refreshCode();
+
+    busy(true, "preparing…", 0);
+    await frame();
+
+    var gctx = Gen.prepare(params, seedText);
+    var p = gctx.params;
+    var data = new Uint8ClampedArray(p.width * p.height * 4);
+
+    // Banded so the progress bar moves and the tab stays alive. Band size does
+    // not touch the result - only how often we yield.
+    var band = 128;
+    for (var y = 0; y < p.height; y += band) {
+      Gen.renderBand(gctx, data, y, Math.min(p.height, y + band));
+      busy(true, "terrain…", (y + band) / p.height);
+      if ((y / band) % 4 === 0) await frame();
+    }
+    Gen.stampFixture(gctx, data);
+
+    busy(true, "layers…", 1);
+    await frame();
+
+    world = {
+      params: p,
+      seedText: seedText,
+      ctx: gctx,
+      data: data,
+      display: document.createElement("canvas"),
+      lights: Gen.lights(gctx),
+      sensors: Gen.sensors(gctx)
+    };
+    world.display.width = p.width;
+    world.display.height = p.height;
+    undoStack = [];
+
+    paintDisplay();
+    fitView();
+    runChecks();
+    busy(false);
+    el.sizeLabel.textContent = p.width + "×" + p.height;
+  }
+
+  // Recolour the whole blueprint into the display canvas. Only ever called
+  // after a generate or an import; painting patches it incrementally.
+  function paintDisplay() {
+    var p = world.params;
+    var dctx = world.display.getContext("2d");
+    var image = dctx.createImageData(p.width, p.height);
+    var out = image.data;
+    var src = world.data;
+
+    // A lookup keyed by packed rgb, so the per-pixel cost is one property read.
+    var skin = {};
+    Object.keys(Gen.PALETTE).forEach(function (key) {
+      var c = Gen.PALETTE[key];
+      var s = Gen.SKIN[key] || c;
+      skin[(c[0] << 16) | (c[1] << 8) | c[2]] = s;
+    });
+    var unknown = [255, 0, 255];
+
+    for (var i = 0; i < src.length; i += 4) {
+      var s = skin[(src[i] << 16) | (src[i + 1] << 8) | src[i + 2]] || unknown;
+      out[i] = s[0]; out[i + 1] = s[1]; out[i + 2] = s[2]; out[i + 3] = 255;
+    }
+    dctx.putImageData(image, 0, 0);
+  }
+
+  // ---------------------------------------------------------------- view
+
+  function fitView() {
+    if (!world) return;
+    var rect = canvas.getBoundingClientRect();
+    var scale = Math.min(rect.width / world.params.width, rect.height / world.params.height);
+    view.scale = scale;
+    view.x = (rect.width - world.params.width * scale) / 2;
+    view.y = (rect.height - world.params.height * scale) / 2;
+    draw();
+  }
+
+  function zoomAt(factor, cx, cy) {
+    if (!world) return;
+    var next = Math.min(8, Math.max(0.02, view.scale * factor));
+    var k = next / view.scale;
+    view.x = cx - (cx - view.x) * k;
+    view.y = cy - (cy - view.y) * k;
+    view.scale = next;
+    draw();
+  }
+
+  function resize() {
+    var rect = el.stage.getBoundingClientRect();
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    canvas.style.width = rect.width + "px";
+    canvas.style.height = rect.height + "px";
+    ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function draw() {
+    var rect = canvas.getBoundingClientRect();
+    ctx2d.save();
+    ctx2d.setTransform(canvas.width / rect.width, 0, 0, canvas.height / rect.height, 0, 0);
+    ctx2d.clearRect(0, 0, rect.width, rect.height);
+    ctx2d.fillStyle = "#06080c";
+    ctx2d.fillRect(0, 0, rect.width, rect.height);
+
+    if (!world) { ctx2d.restore(); return; }
+
+    var p = world.params;
+    ctx2d.imageSmoothingEnabled = view.scale < 1;
+    ctx2d.drawImage(world.display, view.x, view.y, p.width * view.scale, p.height * view.scale);
+
+    if (guides) drawGuides(p);
+    ctx2d.restore();
+  }
+
+  function drawGuides(p) {
+    var s = view.scale;
+    ctx2d.lineWidth = 1;
+
+    // The line the game drops the player on, and the centre column it uses.
+    var spawnY = view.y + Gen.SPAWN_CELL_Y * s;
+    ctx2d.strokeStyle = "rgba(255,196,107,0.8)";
+    ctx2d.setLineDash([6, 4]);
+    ctx2d.beginPath();
+    ctx2d.moveTo(view.x, spawnY);
+    ctx2d.lineTo(view.x + p.width * s, spawnY);
+    ctx2d.stroke();
+    ctx2d.setLineDash([]);
+
+    var cx = view.x + (p.width / 2) * s;
+    ctx2d.strokeStyle = "rgba(255,196,107,0.55)";
+    ctx2d.beginPath();
+    ctx2d.moveTo(cx, spawnY - 14);
+    ctx2d.lineTo(cx, spawnY + 14);
+    ctx2d.stroke();
+
+    ctx2d.fillStyle = "rgba(255,196,107,0.9)";
+    ctx2d.font = "10px ui-monospace, monospace";
+    ctx2d.fillText("spawn y=" + Gen.SPAWN_CELL_Y, view.x + 6, spawnY - 4);
+
+    // Sea level, so it is obvious which valleys will flood.
+    if (world.ctx) {
+      var seaY = view.y + world.ctx.seaLevel * s;
+      ctx2d.strokeStyle = "rgba(70,140,220,0.55)";
+      ctx2d.setLineDash([2, 6]);
+      ctx2d.beginPath();
+      ctx2d.moveTo(view.x, seaY);
+      ctx2d.lineTo(view.x + p.width * s, seaY);
+      ctx2d.stroke();
+      ctx2d.setLineDash([]);
+    }
+
+    // Artifacts and lights are single pixels in the export - unfindable on
+    // screen without a marker.
+    var r = Math.max(2.5, 3 * Math.min(1, s * 3));
+    world.sensors.forEach(function (sensor) {
+      ctx2d.fillStyle = sensor.type === 2 ? "rgba(255,231,0,0.95)" : "rgba(255,90,90,0.95)";
+      ctx2d.beginPath();
+      ctx2d.arc(view.x + (sensor.x + 0.5) * s, view.y + (sensor.y + 0.5) * s, r, 0, 6.284);
+      ctx2d.fill();
+    });
+    ctx2d.fillStyle = "rgba(255,220,150,0.75)";
+    world.lights.forEach(function (light) {
+      ctx2d.beginPath();
+      ctx2d.arc(view.x + (light.x + 0.5) * s, view.y + (light.y + 0.5) * s, r * 0.7, 0, 6.284);
+      ctx2d.fill();
+    });
+  }
+
+  // ---------------------------------------------------------------- painting
+
+  function cellAt(event) {
+    var rect = canvas.getBoundingClientRect();
+    return {
+      x: Math.floor((event.clientX - rect.left - view.x) / view.scale),
+      y: Math.floor((event.clientY - rect.top - view.y) / view.scale)
+    };
+  }
+
+  function colourAt(x, y) {
+    var o = 4 * (x + y * world.params.width);
+    return [world.data[o], world.data[o + 1], world.data[o + 2]];
+  }
+
+  function nameAt(x, y) {
+    var c = colourAt(x, y);
+    var keys = Object.keys(Gen.PALETTE);
+    for (var i = 0; i < keys.length; i++) {
+      var p = Gen.PALETTE[keys[i]];
+      if (p[0] === c[0] && p[1] === c[1] && p[2] === c[2]) return keys[i];
+    }
+    return null;
+  }
+
+  // One stroke is one undo entry: the indices it touched and what was there.
+  var stroke = null;
+
+  function beginStroke() { stroke = { index: [], before: [] }; }
+
+  function endStroke() {
+    if (stroke && stroke.index.length) {
+      undoStack.push(stroke);
+      if (undoStack.length > 40) undoStack.shift();
+      runChecks();
+    }
+    stroke = null;
+  }
+
+  function setCell(x, y, colour, dctx) {
+    var p = world.params;
+    if (x < 0 || y < 0 || x >= p.width || y >= p.height) return;
+    var o = 4 * (x + y * p.width);
+    if (world.data[o] === colour[0] && world.data[o + 1] === colour[1] && world.data[o + 2] === colour[2]) return;
+    if (stroke) {
+      stroke.index.push(o);
+      stroke.before.push(world.data[o], world.data[o + 1], world.data[o + 2]);
+    }
+    world.data[o] = colour[0]; world.data[o + 1] = colour[1]; world.data[o + 2] = colour[2]; world.data[o + 3] = 255;
+    var skin = Gen.SKIN[paintNameFor(colour)] || colour;
+    dctx.fillStyle = rgb(skin);
+    dctx.fillRect(x, y, 1, 1);
+  }
+
+  function paintNameFor(colour) {
+    var keys = Object.keys(Gen.PALETTE);
+    for (var i = 0; i < keys.length; i++) {
+      var p = Gen.PALETTE[keys[i]];
+      if (p[0] === colour[0] && p[1] === colour[1] && p[2] === colour[2]) return keys[i];
+    }
+    return null;
+  }
+
+  function paintAt(x, y) {
+    var colour = Gen.PALETTE[paintKey];
+    var dctx = world.display.getContext("2d");
+    var r = Math.floor(brush / 2);
+    for (var dy = -r; dy <= r; dy++) {
+      for (var dx = -r; dx <= r; dx++) {
+        if (dx * dx + dy * dy > r * r + r) continue;
+        setCell(x + dx, y + dy, colour, dctx);
+      }
+    }
+    draw();
+  }
+
+  // Flood fill over identical colour, bounded so a mis-click on sky cannot
+  // lock the tab up on a 3840² map.
+  function fillAt(x, y) {
+    var p = world.params;
+    if (x < 0 || y < 0 || x >= p.width || y >= p.height) return;
+    var target = colourAt(x, y);
+    var colour = Gen.PALETTE[paintKey];
+    if (target[0] === colour[0] && target[1] === colour[1] && target[2] === colour[2]) return;
+
+    var limit = 4000000;
+    var seen = new Uint8Array(p.width * p.height);
+    var queue = [x + y * p.width];
+    var dctx = world.display.getContext("2d");
+    var painted = 0;
+
+    beginStroke();
+    while (queue.length && painted < limit) {
+      var index = queue.pop();
+      if (seen[index]) continue;
+      seen[index] = 1;
+      var cx = index % p.width;
+      var cy = (index - cx) / p.width;
+      var o = 4 * index;
+      if (world.data[o] !== target[0] || world.data[o + 1] !== target[1] || world.data[o + 2] !== target[2]) continue;
+      setCell(cx, cy, colour, dctx);
+      painted++;
+      if (cx > 0) queue.push(index - 1);
+      if (cx < p.width - 1) queue.push(index + 1);
+      if (cy > 0) queue.push(index - p.width);
+      if (cy < p.height - 1) queue.push(index + p.width);
+    }
+    endStroke();
+    draw();
+  }
+
+  function undo() {
+    var entry = undoStack.pop();
+    if (!entry || !world) return;
+    var dctx = world.display.getContext("2d");
+    var p = world.params;
+    for (var i = entry.index.length - 1; i >= 0; i--) {
+      var o = entry.index[i];
+      world.data[o] = entry.before[i * 3];
+      world.data[o + 1] = entry.before[i * 3 + 1];
+      world.data[o + 2] = entry.before[i * 3 + 2];
+      var cell = o / 4;
+      var cx = cell % p.width;
+      var cy = (cell - cx) / p.width;
+      var name = nameAt(cx, cy);
+      dctx.fillStyle = rgb(Gen.SKIN[name] || [255, 0, 255]);
+      dctx.fillRect(cx, cy, 1, 1);
+    }
+    draw();
+    runChecks();
+  }
+
+  // ---------------------------------------------------------------- pointer
+
+  var dragging = null;
+  var spaceDown = false;
+
+  canvas.addEventListener("pointerdown", function (event) {
+    if (!world) return;
+    canvas.setPointerCapture(event.pointerId);
+
+    if (event.button === 1 || event.button === 2 || spaceDown) {
+      dragging = { mode: "pan", x: event.clientX, y: event.clientY };
+      el.stage.className = "panning";
+      return;
+    }
+
+    var cell = cellAt(event);
+    if (tool === "pick") {
+      var name = nameAt(cell.x, cell.y);
+      if (name) setPaint(name);
+      return;
+    }
+    if (tool === "fill") { fillAt(cell.x, cell.y); return; }
+
+    dragging = { mode: "paint", last: cell };
+    beginStroke();
+    paintAt(cell.x, cell.y);
+  });
+
+  canvas.addEventListener("pointermove", function (event) {
+    if (!world) return;
+    var cell = cellAt(event);
+    updateHud(cell);
+
+    if (!dragging) return;
+    if (dragging.mode === "pan") {
+      view.x += event.clientX - dragging.x;
+      view.y += event.clientY - dragging.y;
+      dragging.x = event.clientX; dragging.y = event.clientY;
+      draw();
+      return;
+    }
+    // Interpolate along the drag: at high zoom the pointer skips cells and a
+    // stroke would come out as a dotted line.
+    var from = dragging.last;
+    var steps = Math.max(Math.abs(cell.x - from.x), Math.abs(cell.y - from.y));
+    for (var i = 1; i <= steps; i++) {
+      paintAt(Math.round(from.x + ((cell.x - from.x) * i) / steps), Math.round(from.y + ((cell.y - from.y) * i) / steps));
+    }
+    if (steps === 0) paintAt(cell.x, cell.y);
+    dragging.last = cell;
+  });
+
+  function stopDrag() {
+    if (dragging && dragging.mode === "paint") endStroke();
+    dragging = null;
+    el.stage.className = "";
+  }
+  canvas.addEventListener("pointerup", stopDrag);
+  canvas.addEventListener("pointercancel", stopDrag);
+  canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+  canvas.addEventListener("wheel", function (event) {
+    if (!world) return;
+    event.preventDefault();
+    var rect = canvas.getBoundingClientRect();
+    zoomAt(event.deltaY < 0 ? 1.15 : 1 / 1.15, event.clientX - rect.left, event.clientY - rect.top);
+  }, { passive: false });
+
+  function updateHud(cell) {
+    if (!world) return;
+    var p = world.params;
+    if (cell.x < 0 || cell.y < 0 || cell.x >= p.width || cell.y >= p.height) {
+      el.hud.textContent = "outside the map";
+      return;
+    }
+    var name = nameAt(cell.x, cell.y);
+    var info = Gen.PALETTE_INFO.filter(function (e) { return e.key === name; })[0];
+    el.hud.textContent = cell.x + ", " + cell.y + "   " + (info ? info.label : "unknown colour") +
+      "\ndepth " + Math.max(0, cell.y - world.ctx.surface[cell.x]) + " below this column's surface";
+  }
+
+  // ---------------------------------------------------------------- checks
+
+  function runChecks() {
+    if (!world) return;
+    var report = Gen.inspect(world.data, world.params.width, world.params.height);
+
+    if (report.problems.length === 0) {
+      el.checks.className = "note good";
+      el.checks.textContent = "Playable: the spawn cell is open, there is ground under it, a fixture exists and every colour is one the game knows.";
+    } else {
+      el.checks.className = "note bad";
+      el.checks.innerHTML = report.problems.map(function (p) { return "• " + p; }).join("<br>");
+    }
+
+    var total = report.total;
+    var rows = [
+      ["caves", (report.counts.caveInStone + report.counts.caveInDirt) / total],
+      ["stone", report.counts.stone / total],
+      ["soil", (report.counts.dirt + report.counts.grass + report.counts.moss) / total],
+      ["water", (report.counts.water + report.counts.deepWater) / total],
+      ["sandium", report.counts.sandium / total],
+      ["fluxite", report.counts.fluxite / total]
+    ];
+    el.stats.innerHTML = rows.map(function (row) {
+      var value = (row[1] * 100).toFixed(row[1] < 0.02 ? 2 : 1) + "%";
+      return '<div class="stat"><span>' + row[0] + "</span><b>" + value + "</b></div>";
+    }).join("") + '<div class="stat" style="margin-top:5px"><span>artifacts</span><b>' + world.sensors.length +
+      "</b></div>" + '<div class="stat"><span>lights</span><b>' + world.lights.length + "</b></div>";
+  }
+
+  // ---------------------------------------------------------------- export
+
+  function layerCanvas(width, height, paint) {
+    var c = document.createElement("canvas");
+    c.width = width; c.height = height;
+    if (paint) paint(c.getContext("2d"));
+    return c;
+  }
+
+  function encodeLayer(c) {
+    return { width: c.width, height: c.height, dataUrl: c.toDataURL("image/png") };
+  }
+
+  function buildFile() {
+    var p = world.params;
+
+    var terrain = layerCanvas(p.width, p.height, function (c) {
+      var image = c.createImageData(p.width, p.height);
+      image.data.set(world.data);
+      c.putImageData(image, 0, 0);
+    });
+
+    var lights = layerCanvas(p.width, p.height, function (c) {
+      world.lights.forEach(function (l) {
+        c.fillStyle = "rgba(" + l.r + "," + l.g + "," + l.b + ",1)";
+        c.fillRect(l.x, l.y, 1, 1);
+      });
+    });
+    var lightsMeta = layerCanvas(p.width, p.height, function (c) {
+      world.lights.forEach(function (l) {
+        c.fillStyle = "rgba(" + l.brightness + "," + l.size + ",0,1)";
+        c.fillRect(l.x, l.y, 1, 1);
+      });
+    });
+    var sensors = layerCanvas(p.width, p.height, function (c) {
+      world.sensors.forEach(function (s) {
+        c.fillStyle = s.type === 2 ? "rgba(255,255,0,1)" : "rgba(255,0,0,1)";
+        c.fillRect(s.x, s.y, 1, 1);
+      });
+    });
+
+    // Authorization and wall stay blank: the loader treats both as optional,
+    // and inventing content for a layer whose encoding is unverified would be
+    // guessing with someone's world.
+    var authorization = layerCanvas(p.width, p.height);
+    var wall = layerCanvas(p.width, p.height);
+
+    var name = (el.name.value || "").trim() || "Seed " + world.seedText;
+    return {
+      id: "map_" + Date.now() + "_" + Math.random().toString(36).substring(2, 9),
+      name: name,
+      seed: world.seedText,
+      createdAt: new Date().toISOString(),
+      version: "0.5.2",
+      params: { width: p.width, height: p.height, scale: p.caves, threshold: p.ore, cellSize: 1 },
+      terrain: encodeLayer(terrain),
+      lights: encodeLayer(lights),
+      lightsMeta: encodeLayer(lightsMeta),
+      sensors: encodeLayer(sensors),
+      authorization: encodeLayer(authorization),
+      wall: encodeLayer(wall),
+      prefabPlacements: [],
+      foliageClusters: [],
+      wallCracks: []
+    };
+  }
+
+  async function exportFile() {
+    if (!world) return;
+    busy(true, "encoding layers…", 0.5);
+    await frame();
+
+    var payload = buildFile();
+    // The file the game reads is a metadata line, a newline, then the record -
+    // the same shape its own writer produces.
+    var meta = {
+      id: payload.id, name: payload.name, seed: payload.seed,
+      createdAt: payload.createdAt, version: payload.version, params: payload.params
+    };
+    var text = JSON.stringify(meta) + "\n" + JSON.stringify(payload);
+    var blob = new Blob([text], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = payload.name.replace(/[^\w.-]+/g, "_") + ".custommap";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+
+    busy(false);
+    el.exportNote.className = "note good";
+    el.exportNote.textContent = "Saved. Put it in the custom_maps folder of your Sandustry user data, then start it from the in-game map browser.";
+  }
+
+  // ---------------------------------------------------------------- import
+
+  function loadImage(src) {
+    return new Promise(function (resolve, reject) {
+      var image = new Image();
+      image.onload = function () { resolve(image); };
+      image.onerror = function () { reject(new Error("layer image failed to decode")); };
+      image.src = src;
+    });
+  }
+
+  async function importFile(file) {
+    busy(true, "reading file…", 0.2);
+    try {
+      var text = await file.text();
+      var line = text.indexOf("\n");
+      var record = JSON.parse(line >= 0 ? text.slice(line + 1) : text);
+      if (!record || !record.terrain || !record.terrain.dataUrl) throw new Error("no terrain layer in that file");
+
+      var image = await loadImage(record.terrain.dataUrl);
+      var width = record.terrain.width || image.width;
+      var height = record.terrain.height || image.height;
+
+      var scratch = document.createElement("canvas");
+      scratch.width = width; scratch.height = height;
+      var sctx = scratch.getContext("2d", { willReadFrequently: true });
+      sctx.drawImage(image, 0, 0);
+      var data = sctx.getImageData(0, 0, width, height).data;
+
+      // Rebuild the parameter context so the guides and the depth readout still
+      // mean something. The surface is measured back off the imported pixels
+      // rather than regenerated, because the file may have been hand-painted.
+      var p = Gen.normalise(Object.assign({}, params, { width: width, height: height }));
+      var gctx = Gen.prepare(p, record.seed || "imported");
+      var surface = new Int32Array(width);
+      var sky = Gen.PALETTE.sky;
+      for (var x = 0; x < width; x++) {
+        var found = height - 1;
+        for (var y = 0; y < height; y++) {
+          var o = 4 * (x + y * width);
+          if (!(data[o] === sky[0] && data[o + 1] === sky[1] && data[o + 2] === sky[2])) { found = y; break; }
+        }
+        surface[x] = found;
+      }
+      gctx.surface = surface;
+
+      world = {
+        params: p, seedText: record.seed || "imported", ctx: gctx,
+        data: new Uint8ClampedArray(data),
+        display: document.createElement("canvas"),
+        lights: await decodeMarkers(record.lights, record.lightsMeta),
+        sensors: await decodeSensors(record.sensors)
+      };
+      world.display.width = width; world.display.height = height;
+      undoStack = [];
+
+      el.name.value = record.name || "";
+      el.seed.value = record.seed || "";
+      paintDisplay();
+      fitView();
+      runChecks();
+      el.sizeLabel.textContent = width + "×" + height;
+      busy(false);
+    } catch (error) {
+      busy(false);
+      el.checks.className = "note bad";
+      el.checks.textContent = "Could not read that file: " + error.message;
+    }
+  }
+
+  async function decodeMarkers(layer, metaLayer) {
+    if (!layer || !layer.dataUrl) return [];
+    var image = await loadImage(layer.dataUrl);
+    var data = readPixels(image, layer.width, layer.height);
+    var meta = metaLayer && metaLayer.dataUrl ? readPixels(await loadImage(metaLayer.dataUrl), layer.width, layer.height) : null;
+    var out = [];
+    for (var i = 0; i < data.length; i += 4) {
+      if (data[i + 3] === 0) continue;
+      var cell = i / 4;
+      out.push({
+        x: cell % layer.width,
+        y: Math.floor(cell / layer.width),
+        r: data[i], g: data[i + 1], b: data[i + 2],
+        brightness: meta ? meta[i] : 90,
+        size: meta ? meta[i + 1] : 45
+      });
+      if (out.length > 20000) break;
+    }
+    return out;
+  }
+
+  async function decodeSensors(layer) {
+    if (!layer || !layer.dataUrl) return [];
+    var image = await loadImage(layer.dataUrl);
+    var data = readPixels(image, layer.width, layer.height);
+    var out = [];
+    for (var i = 0; i < data.length; i += 4) {
+      if (data[i + 3] === 0) continue;
+      var cell = i / 4;
+      out.push({ x: cell % layer.width, y: Math.floor(cell / layer.width), type: data[i + 1] > 128 ? 2 : 1 });
+      if (out.length > 20000) break;
+    }
+    return out;
+  }
+
+  function readPixels(image, width, height) {
+    var c = document.createElement("canvas");
+    c.width = width; c.height = height;
+    var cc = c.getContext("2d", { willReadFrequently: true });
+    cc.drawImage(image, 0, 0);
+    return cc.getImageData(0, 0, width, height).data;
+  }
+
+  // ---------------------------------------------------------------- wiring
+
+  el.btnGenerate.onclick = function () { generate(); };
+  el.btnRoll.onclick = function () { el.seed.value = randomSeed(); refreshCode(); };
+  el.seed.oninput = refreshCode;
+  el.btnFit.onclick = fitView;
+  el.btnZoomIn.onclick = function () { var r = canvas.getBoundingClientRect(); zoomAt(1.3, r.width / 2, r.height / 2); };
+  el.btnZoomOut.onclick = function () { var r = canvas.getBoundingClientRect(); zoomAt(1 / 1.3, r.width / 2, r.height / 2); };
+  el.btnUndo.onclick = undo;
+  el.btnGuides.onclick = function () {
+    guides = !guides;
+    el.btnGuides.className = guides ? "on" : "";
+    draw();
+  };
+  el.brush.oninput = function () {
+    brush = Number(el.brush.value);
+    el.brushLabel.textContent = "Brush " + brush;
+  };
+  el.btnExport.onclick = exportFile;
+  el.btnImport.onclick = function () { el.file.click(); };
+  el.file.onchange = function () { if (el.file.files[0]) importFile(el.file.files[0]); };
+
+  el.btnCopyCode.onclick = function () {
+    el.code.select();
+    var done = document.execCommand && document.execCommand("copy");
+    if (navigator.clipboard) navigator.clipboard.writeText(el.code.value).catch(function () {});
+    el.btnCopyCode.textContent = done || navigator.clipboard ? "Copied" : "Select and copy";
+    setTimeout(function () { el.btnCopyCode.textContent = "Copy"; }, 1400);
+  };
+
+  el.btnLoadCode.onclick = function () {
+    var decoded = Gen.decodeShare(el.code.value);
+    if (!decoded) {
+      el.genNote.className = "note bad";
+      el.genNote.textContent = "That does not look like a Map Studio code.";
+      return;
+    }
+    params = decoded.params;
+    el.seed.value = decoded.seed;
+    buildControls();
+    el.genNote.className = "note good";
+    el.genNote.textContent = "Code loaded — press Generate.";
+  };
+
+  window.addEventListener("keydown", function (event) {
+    if (event.target && /input|textarea/i.test(event.target.tagName)) return;
+    if (event.code === "Space") { spaceDown = true; event.preventDefault(); return; }
+    if ((event.ctrlKey || event.metaKey) && event.code === "KeyZ") { undo(); event.preventDefault(); return; }
+    if (event.code === "KeyB") setTool("brush");
+    if (event.code === "KeyG") setTool("fill");
+    if (event.code === "KeyI") setTool("pick");
+    if (event.code === "BracketLeft") { brush = Math.max(1, brush - 2); el.brush.value = brush; el.brushLabel.textContent = "Brush " + brush; }
+    if (event.code === "BracketRight") { brush = Math.min(60, brush + 2); el.brush.value = brush; el.brushLabel.textContent = "Brush " + brush; }
+  });
+  window.addEventListener("keyup", function (event) { if (event.code === "Space") spaceDown = false; });
+  window.addEventListener("resize", resize);
+
+  // Drag and drop a .custommap anywhere over the canvas.
+  ["dragenter", "dragover"].forEach(function (type) {
+    el.stage.addEventListener(type, function (event) { event.preventDefault(); el.drop.className = "on"; });
+  });
+  ["dragleave", "drop"].forEach(function (type) {
+    el.stage.addEventListener(type, function (event) {
+      event.preventDefault();
+      el.drop.className = "";
+      if (type === "drop" && event.dataTransfer.files[0]) importFile(event.dataTransfer.files[0]);
+    });
+  });
+
+  // ---------------------------------------------------------------- start
+
+  el.seed.value = randomSeed();
+  el.brushLabel.textContent = "Brush " + brush;
+  refreshCode();
+  resize();
+  generate();
+})();
+</script>
+</body>
+</html>

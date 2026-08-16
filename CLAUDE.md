@@ -90,10 +90,23 @@ before touching that mod, because none of it is in the mod API:
 - The player is placed at cell **y = 200** by the new-world code, which does not consult the
   map — so a generated surface must sit below that line or the player starts inside rock.
 
-`scripts/../mods/map-studio/main.js` can be run headless: the generator functions are plain
-JS over an `ImageData`, so a Node harness with a canvas stub renders a map to PNG and checks
-the colour histogram without launching the game. That is how the ore density and the cave
-threshold were tuned.
+**One generator, two copies, one test.** `docs/map-studio/generator.js` is the single
+implementation: the browser editor (`docs/map-studio/index.html`) loads it directly, and the mod
+carries a **verbatim copy** because an entry is compiled with `new Function` and cannot import.
+
+```sh
+node scripts/sync-map-generator.js          # re-splice the copy into the mod entry
+npm run test:map-studio                     # text equality + byte-identical output + playability
+```
+
+Never edit the generator inside `mods/map-studio/main.js` — edit the file in `docs/` and re-splice.
+The test is not ceremony: a share code carries only a seed and nine numbers, so two generators
+disagreeing by one constant would open a *different world* on each side with nothing looking
+broken. The same test also asserts every generated world is playable, which is the check that
+catches a surface-maths change pushing the spawn cell into rock.
+
+The generator is pure JS over an `ImageData`, so it runs headless: that is how the ore density and
+the cave threshold were tuned, and how the relief slider was caught doing nothing on 1024 maps.
 
 ## Mod structure
 
