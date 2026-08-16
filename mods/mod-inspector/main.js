@@ -1095,4 +1095,30 @@ safe(() => api.events.on("game:ready", onWorldReady));
 // Fallback in case that event already fired or is named differently here.
 setTimeout(onWorldReady, 4000);
 
+// =================== AUTO-OPEN IN THE MENU ===================
+
+// Mods execute during the FIRST world initialisation, so on a cold boot there
+// is no inspector (and no report) until a world has been loaded once. From then
+// on, every return to the main menu is a natural moment to show the report -
+// once per session, so closing it means closed.
+let menuShown = false;
+
+setInterval(() => {
+	if (menuShown) return;
+	if (state.open) {
+		// Already open (the failure auto-open beat us to it) - do not reopen
+		// after the player closes it.
+		menuShown = true;
+		return;
+	}
+	if (!isEnabled() || !setting("openOnMenu", true)) return;
+	// Only the menu itself - never mid-game, and Deploy/loading counts as game.
+	if (inGame()) return;
+	if (!report()) return;
+
+	menuShown = true;
+	state.open = true;
+	if (repaint) repaint((v) => v + 1);
+}, 1000);
+
 console.log(`[${MOD_ID}] loaded (desktop bridge: ${bridge ? "available" : "unavailable"})`);
