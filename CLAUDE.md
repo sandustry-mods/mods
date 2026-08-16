@@ -26,7 +26,7 @@ Tested, reverted, documented — do not spend the afternoon on it again.
 | `mod-inspector` | `uolkx.mod-inspector` | load report, failures, type-id drift | 3783397350 |
 | `debug-toggle` | `uolkx.debug-toggle` | switches for the game's built-in debug tools | 3783406459 |
 | `steam-turbine-mk2` | `uolkx.steam-turbine-mk2` | second-tier steam turbine, ×N energy per steam | 3783707406 |
-| `atomic-age` | `uolkx.atomic-age` | nuclear chain: acid chemistry, uranium fuel cycle, reactor + turbine sections | not published |
+| `atomic-age` | `uolkx.atomic-age` | nuclear chain: acid chemistry, uranium fuel cycle, reactor + turbine sections | 3784544373 |
 
 Keep this table current — it is the only place the Workshop ids are written down
 outside each mod's own `workshop.json`.
