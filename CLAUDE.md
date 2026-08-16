@@ -26,9 +26,21 @@ Tested, reverted, documented — do not spend the afternoon on it again.
 | `mod-inspector` | `uolkx.mod-inspector` | load report, failures, type-id drift | 3783397350 |
 | `debug-toggle` | `uolkx.debug-toggle` | switches for the game's built-in debug tools | 3783406459 |
 | `steam-turbine-mk2` | `uolkx.steam-turbine-mk2` | second-tier steam turbine, ×N energy per steam | 3783707406 |
+| `atomic-age` | `uolkx.atomic-age` | nuclear chain: acid chemistry, uranium fuel cycle, reactor + turbine sections | not published |
 
 Keep this table current — it is the only place the Workshop ids are written down
 outside each mod's own `workshop.json`.
+
+## Atomic Age guide (`docs/atomic-age/`)
+
+A generated page, not a hand-written one: `npm run docs:atomic-age` reads the recipe
+tables, element list, reactor constants and `configSchema` straight out of the mod and
+writes `docs/atomic-age/index.html` plus icons. **Never edit that HTML by hand** — rerun
+the generator after changing a recipe, a density or a setting, or the guide starts lying.
+
+Element icons are generated from each element's own colour variants. Vanilla machine
+sprites are deliberately *not* copied into `docs/` — shipping the game's art on a public
+page is redistributing someone else's assets, so vanilla machines are named in text only.
 
 ## Save Doctor (`docs/save-doctor/`)
 
@@ -128,6 +140,18 @@ It drives the game's own loader — `loadCandidate` for the manifest and entries
 `validatePreview` for the image — and compiles each entry through the same
 `new Function` wrapper the runtime uses, which is what catches the silent syntax
 failures. It also checks the `enabled`-first convention below. No game restart needed.
+
+**Never put a function in a structure definition.** World init posts
+`sandkit.mods.structures` to the simulation workers (`RegisterModStructures`), and
+structured clone throws on functions. The failure is nasty: it happens *after* every mod
+has logged "loaded", so the console looks clean, background triggers keep ticking, and
+the game hangs forever on "Compiling shaders…" — which reads like a GPU problem, not a
+mod bug. `draw` is the only function the engine strips out itself. So `tooltipHover`
+must use `dataFieldMessage` / `dataFieldIconValue` (data read out of `structure.data`,
+non-numeric fields passed through as-is) rather than `getTooltipData`. Same for
+`mods.elements`, `terrains` and `matters` — data only. Cost one debugging session;
+isolate this class of bug by moving the mod folder out, not by `enabled: false`, since
+elements and structures register regardless.
 
 **Gate UI on the scene.** Injected UI lives in the `global` overlay slot, which draws
 above the main menu too, and stays mounted after leaving a world. Check

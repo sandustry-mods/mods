@@ -7,6 +7,7 @@
   "scripts": {
     "validate": "node scripts/validate.js",
     "test:save-doctor": "node docs/save-doctor/test-synthetic.mjs",
+    "docs:atomic-age": "node scripts/build-atomic-age-docs.js",
     "sync": "node scripts/sync.js",
     "sync:to-game": "node scripts/sync.js --to-game",
     "sync:from-game": "node scripts/sync.js --from-game"

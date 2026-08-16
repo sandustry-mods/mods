@@ -2,11 +2,12 @@
 
 [English](README.md) · **Русский**
 
-Восемь модов для [Sandustry](https://store.steampowered.com/app/2434350/Sandustry/) на официальном API **Sandkit** — без стороннего загрузчика и без правки `app.asar`. Подписался в Workshop — работает.
+Девять модов для [Sandustry](https://store.steampowered.com/app/2434350/Sandustry/) на официальном API **Sandkit** — без стороннего загрузчика и без правки `app.asar`. Подписался в Workshop — работает.
 
 | мод | что делает | Workshop |
 | --- | --- | --- |
 | [Steam Turbine Mk2](mods/steam-turbine-mk2) | Паровая турбина второго уровня: выдаёт в несколько раз больше энергии из того же пара. | [3783707406](https://steamcommunity.com/sharedfiles/filedetails/?id=3783707406) |
+| [Atomic Age](mods/atomic-age) | Полная ядерная цепочка: химия кремния и кислоты, топливный цикл урана и реактор. [Гайд](https://sandustry-mods.github.io/mods/atomic-age/) | не опубликован |
 | [Electric Thermal Buffers](mods/thermal-power) | Термобуферы на электричестве вместо таскания лавы и льда. | [3783398003](https://steamcommunity.com/sharedfiles/filedetails/?id=3783398003) |
 | [Flow Meter](mods/flow-meter) | Показывает реальную пропускную способность лент и фильтров. | [3783111599](https://steamcommunity.com/sharedfiles/filedetails/?id=3783111599) |
 | [Power Monitor](mods/power-monitor) | Компактная сводка: сеть в плюсе или в минусе. | [3783239581](https://steamcommunity.com/sharedfiles/filedetails/?id=3783239581) |

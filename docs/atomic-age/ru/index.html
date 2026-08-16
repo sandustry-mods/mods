@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atomic Age — мод для Sandustry</title>
+<meta name="description" content="Ядерная производственная цепочка для Sandustry: химия кремния и кислоты, топливный цикл урана и реактор, превращающий таблетки в энергию.">
+<style>
+  :root {
+    --bg: #0e1116; --panel: #161b23; --panel-2: #1d232d; --line: #2b3441;
+    --text: #dbe3ee; --dim: #8b98aa; --accent: #7ad46b; --warn: #f59e0b;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 940px; margin: 0 auto; padding: 40px 20px 80px; }
+  header { margin-bottom: 32px; border-bottom: 1px solid var(--line); padding-bottom: 24px; }
+  h1 { font-size: 30px; margin: 0 0 8px; letter-spacing: -.02em; }
+  h2 { font-size: 20px; margin: 40px 0 12px; letter-spacing: -.01em; }
+  h3 { font-size: 16px; margin: 24px 0 8px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+  p { margin: 0 0 14px; }
+  a { color: var(--accent); }
+  .lede { color: var(--dim); font-size: 17px; }
+  .langs { float: right; font-size: 13px; color: var(--dim); }
+  .langs a { margin-left: 8px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin: 16px 0; }
+  .icon { image-rendering: pixelated; vertical-align: middle; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { color: var(--dim); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+  .mono { font-family: var(--mono); font-size: 13px; }
+  .dim { color: var(--dim); font-size: 14px; }
+  .item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .item .name { font-size: 14px; }
+  .count { font-family: var(--mono); font-size: 12px; background: var(--panel-2);
+    border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+  .chance { font-family: var(--mono); font-size: 12px; color: var(--dim); }
+  .plus { color: var(--dim); margin: 0 8px; }
+  .arrow { color: var(--accent); font-size: 18px; text-align: center; width: 40px; }
+  .side { min-width: 240px; }
+  .where { color: var(--dim); font-size: 13px; white-space: nowrap; }
+  .scroll { overflow-x: auto; }
+  .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0; }
+  .chain .step { display: inline-flex; align-items: center; gap: 6px; background: var(--panel-2);
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+  .chain .to { color: var(--dim); }
+  pre { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px;
+    padding: 14px 16px; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.5; }
+  .note { border-left: 3px solid var(--warn); padding-left: 14px; color: var(--dim); }
+  figure { margin: 18px 0; }
+  figure img { width: 100%; height: auto; display: block; border: 1px solid var(--line);
+    border-radius: 10px; image-rendering: pixelated; }
+  figcaption { color: var(--dim); font-size: 13px; margin-top: 8px; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="langs">Русский · <a href="../">English</a></div>
+  <h1>Atomic Age</h1>
+  <p class="lede">Ядерная производственная цепочка для <a href="https://store.steampowered.com/app/2434350/Sandustry/">Sandustry</a>:
+  плавим песок в кремний, варим кислоту, выщелачиваем уран из красного песка, обогащаем его, прессуем в таблетки и сжигаем в реакторе.
+  Построено на официальном API Sandkit — без сторонних загрузчиков.</p>
+  <p class="dim">Часть <a href="https://github.com/sandustry-mods/mods">модов uolkx</a>. Страница генерируется из таблиц самого мода, поэтому разойтись с тем, что делают машины, она не может.</p>
+</header>
+
+<h2>Цепочка целиком</h2>
+<div class="panel">
+  <div class="chain">
+    <span class="step"><img class="icon" src="../icons/sand.png" width="24" height="24" alt=""> Песок</span><span class="to">→ плавильня →</span>
+    <span class="step"><img class="icon" src="../icons/silicon.png" width="24" height="24" alt=""> Кремний</span><span class="to">+</span>
+    <span class="step"><img class="icon" src="../icons/liquidGold.png" width="24" height="24" alt=""> Жидкое золото</span><span class="to">→ химический чан →</span>
+    <span class="step"><img class="icon" src="../icons/dopedSilicon.png" width="24" height="24" alt=""> Легированный кремний</span><span class="to">+ кислота →</span>
+    <span class="step"><img class="icon" src="../icons/wafer.png" width="24" height="24" alt=""> Пластина</span>
+  </div>
+  <div class="chain">
+    <span class="step"><img class="icon" src="../icons/oil.png" width="24" height="24" alt=""> Нефть</span><span class="to">/</span>
+    <span class="step"><img class="icon" src="../icons/basalt.png" width="24" height="24" alt=""> Зола</span><span class="to">→ плавильня →</span>
+    <span class="step"><img class="icon" src="../icons/sulfur.png" width="24" height="24" alt=""> Сера</span><span class="to">+</span>
+    <span class="step"><img class="icon" src="../icons/water.png" width="24" height="24" alt=""> Вода</span><span class="to">→ химический чан →</span>
+    <span class="step"><img class="icon" src="../icons/acid.png" width="24" height="24" alt=""> Кислота</span>
+  </div>
+  <div class="chain">
+    <span class="step"><img class="icon" src="../icons/sandium.png" width="24" height="24" alt=""> Красный песок</span><span class="to">+ кислота →</span>
+    <span class="step"><img class="icon" src="../icons/yellowcake.png" width="24" height="24" alt=""> Жёлтый кек</span><span class="to">→ центрифуга →</span>
+    <span class="step"><img class="icon" src="../icons/enrichedUranium.png" width="24" height="24" alt=""> Обогащённый уран</span><span class="to">→ синтезатор →</span>
+    <span class="step"><img class="icon" src="../icons/fuelPellet.png" width="24" height="24" alt=""> Топливная таблетка</span><span class="to">→ реактор → ⚡</span>
+  </div>
+  <div class="chain">
+    <span class="step"><img class="icon" src="../icons/spentFuel.png" width="24" height="24" alt=""> ОЯТ</span><span class="to">+ кислота →</span>
+    <span class="step"><img class="icon" src="../icons/yellowcake.png" width="24" height="24" alt=""> Жёлтый кек</span><span class="to">(цикл замкнулся)</span>
+  </div>
+</div>
+
+<h2>Ничего не реагирует случайно</h2>
+<p>Контактных реакций в моде нет — намеренно. У контактных рецептов Sandkit нет ни вероятности, ни условий:
+правило <em>вода + сера</em> срабатывало бы на каждой соприкасающейся паре клеток, по всей карте, каждый тик.
+А воды в Sandustry полно: озёра, затопленные шахты, дождь, Lumling'и. Одна просыпанная у берега партия серы
+превратилась бы в неостановимую волну кислоты.</p>
+<p>Поэтому смешивание происходит только внутри аппарата, куда вы сознательно подали реагенты. Сера, высыпанная в озеро, —
+это просто сера в озере. Бонус: аппарат умеет то, чего контактный рецепт не может, — настоящие пропорции, расход энергии и буфер.</p>
+
+<h2>Рецепты</h2>
+
+<h3>Плавильня</h3>
+<p class="dim">Ванильная машина. Плавит то, что лежит сверху, на тепле от Thermal Buffer или лавы.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Вход</th><th></th><th>Выход</th><th>Машина</th></tr></thead>
+  <tbody>
+      <tr>
+        <td class="side"><span class="item"><img class="icon" src="../icons/sand.png" width="24" height="24" alt=""><span class="count">1</span><span class="name">Песок</span></span></td>
+        <td class="arrow">→</td>
+        <td class="side"><span class="item"><img class="icon" src="../icons/silicon.png" width="24" height="24" alt=""><span class="name">Кремний</span></span><span class="chance">80%</span></td>
+        <td class="where">Плавильня · отключаемо</td>
+      </tr>
+      <tr>
+        <td class="side"><span class="item"><img class="icon" src="../icons/oil.png" width="24" height="24" alt=""><span class="count">1</span><span class="name">Нефть</span></span></td>
+        <td class="arrow">→</td>
+        <td class="side"><span class="item"><img class="icon" src="../icons/sulfur.png" width="24" height="24" alt=""><span class="name">Сера</span></span><span class="chance">70%</span></td>
+        <td class="where">Плавильня</td>
+      </tr>
+      <tr>
+        <td class="side"><span class="item"><img class="icon" src="../icons/basalt.png" width="24" height="24" alt=""><span class="count">1</span><span class="name">Зола</span></span></td>
+        <td class="arrow">→</td>
+        <td class="side"><span class="item"><img class="icon" src="../icons/sulfur.png" width="24" height="24" alt=""><span class="name">Сера</span></span><span class="chance">35%</span></td>
+        <td class="where">Плавильня · отключаемо</td>
+      </tr></tbody>
+</table></div>
+<p class="note">Продукты плавильни намеренно легче сырья (кремний 130 против песка 150,
+сера 45 против золы 50). Плавильня заменяет материал на месте, поэтому продукт тяжелее сырья садился бы на грань машины
+и запирал её — следующая порция уже не добралась бы до тепла.</p>
+
+<h3>Откуда берётся сырьё</h3>
+<p class="dim">Песок есть везде. Нефть встречается в мире и остаётся хорошим путём к сере.
+А вот <strong>зола</strong> нигде не валяется: её копают из породы <em>Scoria</em> — и Scoria возобновляема, в этом весь смысл.
+Снег из Snowmaker, упавший на лаву, застужает её в Scoria каскадом до двадцати клеток за раз; копаете её — получаете золу.
+То есть сера не кончается никогда, она просто медленная: вода → Snowmaker → снег → лава → Scoria → зола → плавильня, 35% за штуку против 70% у нефти.</p>
+
+<h3>Химический чан</h3>
+<p class="dim">Открытая сверху ёмкость 4×4. Кидайте реагенты сверху: чан держит их, пока не соберётся полный комплект,
+затем роняет продукт вниз, тратя 40 энергии.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Входы</th><th></th><th>Выходы</th><th>Машина</th></tr></thead>
+  <tbody>
+      <tr>
+        <td class="side"><span class="item"><img class="icon" src="../icons/water.png" width="24" height="24" alt=""><span class="count">3</span><span class="name">Вода</span></span><span class="plus">+</span><span class="item"><img class="icon" src="../icons/sulfur.png" width="24" height="24" alt=""><span class="count">1</span><span class="name">Сера</span></span></td>
+        <td class="arrow">→</td>
+        <td class="side"><span class="item"><img class="icon" src="../icons/acid.png" width="24" height="24" alt=""><span class="count">3</span><span class="name">Кислота</span></span></td>
+        <td class="where"><img class="icon" src="../icons/uolkxChemicalVat.png" width="20" height="20" alt=""> Химический чан</td>
+      </tr>
+      <tr>
+        <td class="side"><span class="item"><img class="icon" src="../icons/silicon.png" width="24" height="24" alt=""><span class="count">3</span><span class="name">Кремний</span></span><span class="plus">+</span><span class="item"><img class="icon" src="../icons/liquidGold.png" width="24" height="24" alt=""><span class="count">1</span><span class="name">Жидкое золото</span></span></td>
+        <td class="arrow">→</td>
+        <td class="side"><span class="item"><img class="icon" src="../icons/dopedSilicon.png" width="24" height="24" alt=""><span class="count">3</span><span class="name">Легированный кремний</span></span></td>
+        <td class="where"><img class="icon" src="../icons/uolkxChemicalVat.png" width="20" height="20" alt=""> Химический чан</td>
+      </tr>
+      <tr>
+        <td class="side"><span class="item"><img class="icon" src="../icons/dopedSilicon.png" width="24" height="24" alt=""><span class="count">2</span><span class="name">Легированный кремний</span></span><span class="plus">+</span><span class="item"><img class="icon" src="../icons/acid.png" width="24" height="24" alt=""><span class="count">2</span><span class="name">Кислота</span></span></td>
+        <td class="arrow">→</td>
+        <td class="side"><span class="item"><img class="icon" src="../icons/wafer.png" width="24" height="24" alt=""><span class="count">1</span><span class="name">Пластина</span></span><span class="plus">+</span><span class="item"><img class="icon" src="../icons/water.png" width="24" height="24" alt=""><span class="count">2</span><span class="name">Вода</span></span></td>
+        <td class="where"><img class="icon" src="../icons/uolkxChemicalVat.png" width="20" height="20" alt=""> Химический чан</td>
+      </tr>
+      <tr>
+        <td class="side"><span class="item"><img class="icon" src="../icons/sandium.png" width="24" height="24" alt=""><span class="count">6</span><span class="name">Красный песок</span></span><span class="plus">+</span><span class="item"><img class="icon" src="../icons/acid.png" width="24" height="24" alt=""><span class="count">3</span><span class="name">Кислота</span></span></td>
+        <td class="arrow">→</td>
+        <td class="side"><span class="item"><img class="icon" src="../icons/yellowcake.png" width="24" height="24" alt=""><span class="count">2</span><span class="name">Жёлтый кек</span></span></td>
+        <td class="where"><img class="icon" src="../icons/uolkxChemicalVat.png" width="20" height="20" alt=""> Химический чан</td>
+      </tr>
+      <tr>
+        <td class="side"><span class="item"><img class="icon" src="../icons/spentFuel.png" width="24" height="24" alt=""><span class="count">4</span><span class="name">ОЯТ</span></span><span class="plus">+</span><span class="item"><img class="icon" src="../icons/acid.png" width="24" height="24" alt=""><span class="count">4</span><span class="name">Кислота</span></span></td>
+        <td class="arrow">→</td>
+        <td class="side"><span class="item"><img class="icon" src="../icons/yellowcake.png" width="24" height="24" alt=""><span class="count">1</span><span class="name">Жёлтый кек</span></span></td>
+        <td class="where"><img class="icon" src="../icons/uolkxChemicalVat.png" width="20" height="20" alt=""> Химический чан</td>
+      </tr></tbody>
+</table></div>
+
+<h3>Центрифуга</h3>
+<p class="dim">Разделяет жёлтый кек. Детерминированно — без бросков кубика, поэтому линию можно посчитать на бумаге.
+Стоит 400 энергии за прогон.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Входы</th><th></th><th>Выходы</th><th>Машина</th></tr></thead>
+  <tbody>
+      <tr>
+        <td class="side"><span class="item"><img class="icon" src="../icons/yellowcake.png" width="24" height="24" alt=""><span class="count">4</span><span class="name">Жёлтый кек</span></span></td>
+        <td class="arrow">→</td>
+        <td class="side"><span class="item"><img class="icon" src="../icons/enrichedUranium.png" width="24" height="24" alt=""><span class="count">1</span><span class="name">Обогащённый уран</span></span><span class="plus">+</span><span class="item"><img class="icon" src="../icons/depletedUranium.png" width="24" height="24" alt=""><span class="count">3</span><span class="name">Обеднённый уран</span></span></td>
+        <td class="where"><img class="icon" src="../icons/uolkxCentrifuge.png" width="20" height="20" alt=""> Центрифуга</td>
+      </tr></tbody>
+</table></div>
+
+<h3>Синтезатор</h3>
+<p class="dim">Ванильный Synthesizer (Aurixite Crystallizer) работает прессом. Он набирает все шестнадцать клеток своей области
+одним элементом и конвертирует пачку за ~800 энергии.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Входы</th><th></th><th>Выходы</th><th>Машина</th></tr></thead>
+  <tbody>
+      <tr>
+        <td class="side"><span class="item"><img class="icon" src="../icons/enrichedUranium.png" width="24" height="24" alt=""><span class="count">16</span><span class="name">Обогащённый уран</span></span></td>
+        <td class="arrow">→</td>
+        <td class="side"><span class="item"><img class="icon" src="../icons/fuelPellet.png" width="24" height="24" alt=""><span class="count">16</span><span class="name">Топливная таблетка</span></span></td>
+        <td class="where">Синтезатор · 800 энергии</td>
+      </tr></tbody>
+</table></div>
+
+<h2>Реактор</h2>
+<p>Ядро реактора сжигает таблетки в тепло, а тепло измеряется в тех же единицах, что и энергия сети:
+ядро на 3000/с кормит турбинные секции на 3000 энергии в секунду.</p>
+
+<h3>Схема</h3>
+<pre>       ^^^^        ^  топливо подаётся сверху
+  ~~~ #CC# ~~~     #  корпус, C горловина
+  ~~~ #CC# ~~~     ~  вода, до 3 клеток в каждую сторону
+  ~~~ #### ~~~
+  ~~~ wwww ~~~     w  сюда падает ОЯТ — в воду, если внизу вода</pre>
+<figure>
+  <img src="../reactor-build.png" alt="">
+  <figcaption>Рабочая сборка: ядро с банком турбинных секций вправо, рядом бассейн, вода подаётся насосом по трубе. Тултип показывает, что происходит: горит, внутри две таблетки и восемнадцать воды, четыре турбины отдают энергию.</figcaption>
+</figure>
+<p>Турбинные секции цепляются к ядру и друг к другу: банк считается целиком, пока каждая секция касается ядра
+или другой секции. Каждая переносит в сеть до 1000 тепла в секунду; потолок задаёт само ядро, поэтому лишние секции
+не пропадают — они просто простаивают.</p>
+
+<h3>Два способа снять энергию</h3>
+<div class="scroll"><table>
+  <thead><tr><th>Способ</th><th>Как</th><th>Мощность</th></tr></thead>
+  <tbody>
+    <tr><td><img class="icon" src="../icons/uolkxTurbineSection.png" width="20" height="20" alt=""> Турбинные секции</td>
+        <td class="dim">Пристроить к ядру и протянуть провод до Power Brick</td>
+        <td class="mono">3000/s</td></tr>
+    <tr><td>Паровой выхлоп</td>
+        <td class="dim">Без секций ядро выпускает пар вверх — под обычные паровые турбины</td>
+        <td class="mono">≈200/s</td></tr>
+  </tbody>
+</table></div>
+<p class="note">Паровой путь ограничен по пропускной способности намеренно: одна ванильная частица пара несёт 10 энергии,
+поэтому ядру на полной мощности понадобились бы сотни частиц в секунду. Ровно от этой нагрузки турбинные секции и спасают.</p>
+
+<h3>Он не ломается</h3>
+<p>Ядро жжёт топливо ровно с той скоростью, с какой тепло успевает уходить.
+Поэтому одна таблетка стоит <strong>180 000 энергии в любом режиме</strong>: полный банк турбин расходует её за 60 с,
+голый паровой выхлоп растягивает надолго и не теряет ни единицы. «Ни турбин, ни воды» — это просто простаивающий реактор, а не
+испорченный. Выше 6 000 тепла выработка снижается, на 12 000 — прекращается, пока ядро не остынет.</p>
+<p class="note">Реактор на полной мощности показывает <em>ноль</em> тепла — всё, что он производит, тут же уходит.
+Это нормальная работа, а не простой. Смотрите на строку тултипа (<span class="mono">4 turbines: 3000/s</span>)
+и на заряд батареи.</p>
+
+<h2>Элементы</h2>
+<p class="dim">Все 13 регистрируются сразу, включая те, что производятся только в поздних фазах: id типа элемента выдаётся
+в порядке регистрации и хранится в сейве числом, поэтому вставка нового элемента в середину превратила бы сохранённый жёлтый кек
+во что-то другое. Ни один из них не встречается в мире сам по себе — все они продукты машин.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Элемент</th><th>Материя</th><th>Плотность</th><th>Что это</th></tr></thead>
+  <tbody>
+      <tr>
+        <td><img class="icon" src="../icons/silicon.png" width="24" height="24" alt=""> <strong>Кремний</strong></td>
+        <td class="mono">Solid</td>
+        <td class="mono">130</td>
+        <td class="dim">Песок, переплавленный в элемент. Легче песка, поэтому всплывает и не запирает плавильню.</td>
+      </tr>
+      <tr>
+        <td><img class="icon" src="../icons/sulfur.png" width="24" height="24" alt=""> <strong>Сера</strong></td>
+        <td class="mono">Solid</td>
+        <td class="mono">45</td>
+        <td class="dim">Лёгкий жёлтый порошок из нефти или золы. Всплывает из обеих и инертен, пока не попадёт в чан с водой.</td>
+      </tr>
+      <tr>
+        <td><img class="icon" src="../icons/acid.png" width="24" height="24" alt=""> <strong>Кислота</strong></td>
+        <td class="mono">Liquid</td>
+        <td class="mono">110</td>
+        <td class="dim">Делается из воды и серы в химическом чане. Растворяет только то, что скажет чан, и ничего больше.</td>
+      </tr>
+      <tr>
+        <td><img class="icon" src="../icons/dopedSilicon.png" width="24" height="24" alt=""> <strong>Легированный кремний</strong></td>
+        <td class="mono">Solid</td>
+        <td class="mono">170</td>
+        <td class="dim">Кремний, смешанный с жидким золотом. До пластины остаётся одна кислотная ванна.</td>
+      </tr>
+      <tr>
+        <td><img class="icon" src="../icons/wafer.png" width="24" height="24" alt=""> <strong>Пластина</strong></td>
+        <td class="mono">Solid</td>
+        <td class="mono">175</td>
+        <td class="dim">Протравленный легированный кремний. Электроника, которая понадобится поздним машинам.</td>
+      </tr>
+      <tr>
+        <td><img class="icon" src="../icons/yellowcake.png" width="24" height="24" alt=""> <strong>Жёлтый кек</strong></td>
+        <td class="mono">Solid</td>
+        <td class="mono">200</td>
+        <td class="dim">Урановый концентрат, выщелоченный кислотой из красного песка. До топлива нужно обогащение.</td>
+      </tr>
+      <tr>
+        <td><img class="icon" src="../icons/enrichedUranium.png" width="24" height="24" alt=""> <strong>Обогащённый уран</strong></td>
+        <td class="mono">Solid</td>
+        <td class="mono">220</td>
+        <td class="dim">Делящаяся фракция жёлтого кека. Прессуется в топливные таблетки.</td>
+      </tr>
+      <tr>
+        <td><img class="icon" src="../icons/depletedUranium.png" width="24" height="24" alt=""> <strong>Обеднённый уран</strong></td>
+        <td class="mono">Solid</td>
+        <td class="mono">240</td>
+        <td class="dim">Остаток после обогащения. Плотный, тусклый — пригодится бланкету в будущем.</td>
+      </tr>
+      <tr>
+        <td><img class="icon" src="../icons/fuelPellet.png" width="24" height="24" alt=""> <strong>Топливная таблетка</strong></td>
+        <td class="mono">Solid</td>
+        <td class="mono">230</td>
+        <td class="dim">Прессованное реакторное топливо. Сжигается в ядре реактора.</td>
+      </tr>
+      <tr>
+        <td><img class="icon" src="../icons/spentFuel.png" width="24" height="24" alt=""> <strong>ОЯТ</strong></td>
+        <td class="mono">Solid</td>
+        <td class="mono">235</td>
+        <td class="dim">Отработавшая таблетка. Чан и достаточно кислоты вернут часть урана.</td>
+      </tr>
+      <tr>
+        <td><img class="icon" src="../icons/deuterium.png" width="24" height="24" alt=""> <strong>Дейтерий</strong></td>
+        <td class="mono">Gas</td>
+        <td class="mono">15</td>
+        <td class="dim">Тяжёлый водород. Топливо синтеза — для фазы, которая ещё не написана.</td>
+      </tr>
+      <tr>
+        <td><img class="icon" src="../icons/tritium.png" width="24" height="24" alt=""> <strong>Тритий</strong></td>
+        <td class="mono">Gas</td>
+        <td class="mono">18</td>
+        <td class="dim">Нарабатывается из обеднённого урана рядом с работающим реактором. Вторая половина топлива синтеза.</td>
+      </tr>
+      <tr>
+        <td><img class="icon" src="../icons/plasma.png" width="24" height="24" alt=""> <strong>Плазма</strong></td>
+        <td class="mono">Wisp</td>
+        <td class="mono">5</td>
+        <td class="dim">Горящее топливо синтеза в магнитной ловушке. Внутрь не заходить.</td>
+      </tr></tbody>
+</table></div>
+
+<h2>Машины держат то, чем вы их кормите</h2>
+<p>Машина берёт не больше 2 порций рецепта любого ингредиента, остальное остаётся лежать в полости —
+оттуда его можно забрать граббером. При сносе машина возвращает всё, что держала. Наведите на любую машину граббером, чтобы увидеть
+содержимое, ближайший рецепт и чего не хватает.</p>
+
+<h2>Настройки</h2>
+<p class="dim">Названия настроек оставлены как в игре — интерфейс мода английский.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Настройка</th><th>По умолчанию</th><th>Что делает</th></tr></thead>
+  <tbody>
+      <tr>
+        <td class="mono">Mod enabled</td>
+        <td class="mono">true</td>
+        <td class="dim">Turn the mod off without unsubscribing. Machines stay built but stop working immediately - vats stop reacting, reactors stop burning. The smelting recipes can only be withdrawn at load, so switching this off leaves them working until the next restart.</td>
+      </tr>
+      <tr>
+        <td class="mono">Energy per reaction</td>
+        <td class="mono">40</td>
+        <td class="dim">What one Chemical Vat reaction draws from the grid. 0 makes the vat run for free, which is the way to use it before you have electricity.</td>
+      </tr>
+      <tr>
+        <td class="mono">Energy per enrichment</td>
+        <td class="mono">400</td>
+        <td class="dim">What one Centrifuge run draws from the grid to turn four Yellowcake into one Enriched and three Depleted Uranium. Enrichment is meant to be the expensive step of the fuel cycle.</td>
+      </tr>
+      <tr>
+        <td class="mono">Reactor heat per second</td>
+        <td class="mono">3000</td>
+        <td class="dim">How much heat a Reactor Core makes while a pellet burns, in the same units as grid energy. This is the ceiling on what its turbine sections can deliver. Applies to reactors already built.</td>
+      </tr>
+      <tr>
+        <td class="mono">Turbine section output</td>
+        <td class="mono">1000</td>
+        <td class="dim">How much heat one Turbine Section moves into the grid per second. Sections chain, so a bank of any shape counts as long as each one touches the core or another section; the core's own output is the ceiling, so extra sections simply idle rather than going to waste.</td>
+      </tr>
+      <tr>
+        <td class="mono">Reactor effects</td>
+        <td class="mono">true</td>
+        <td class="dim">Sparks and a glow at a Reactor Core while it is delivering power. A reactor at full output sits at zero heat, because everything it makes leaves immediately, so this is how you tell it apart from a dead one.</td>
+      </tr>
+      <tr>
+        <td class="mono">Smelt sand into Silicon</td>
+        <td class="mono">true</td>
+        <td class="dim">Claims sand as a Smelter input. Turn off if another mod wants sand in the Smelter, or if you would rather not have your sand smelted by accident. Read once at load, so changing it needs a restart.</td>
+      </tr>
+      <tr>
+        <td class="mono">Smelt Cinder into Sulphur</td>
+        <td class="mono">true</td>
+        <td class="dim">A fallback source of sulphur for worlds where oil is out of reach. Cinder is dug out of Scoria, which you can make more of by dropping snow on lava, so this route is slow but never runs out. Read once at load.</td>
+      </tr>
+      <tr>
+        <td class="mono">Research cost</td>
+        <td class="mono">2000</td>
+        <td class="dim">Gold cost of the Chemistry node. The vanilla Smelter it hangs off costs 3000. Read once when the tech tree is built, so changing it needs a game restart.</td>
+      </tr>
+      <tr>
+        <td class="mono">Fuel research cost</td>
+        <td class="mono">4000</td>
+        <td class="dim">Gold cost of the Nuclear Fuel node, which unlocks the Centrifuge and the fuel pellet recipe. It hangs off Industrial Chemistry. Read once when the tech tree is built, so changing it needs a game restart.</td>
+      </tr>
+      <tr>
+        <td class="mono">Fission research cost</td>
+        <td class="mono">6000</td>
+        <td class="dim">Gold cost of the Fission Power node, which unlocks the Reactor Core and the Turbine Section. It hangs off Nuclear Fuel. Read once when the tech tree is built, so changing it needs a game restart.</td>
+      </tr>
+      <tr>
+        <td class="mono">Log to console</td>
+        <td class="mono">false</td>
+        <td class="dim">Prints what each machine swallows, reacts and drops, and what a reactor is doing with its heat. For troubleshooting and for balancing recipes.</td>
+      </tr></tbody>
+</table></div>
+
+<footer>Сгенерировано из <span class="mono">mods/atomic-age/main.js</span> скриптом <span class="mono">scripts/build-atomic-age-docs.js</span>.
+  Мод для Sandustry v0.1.0 · на официальном API Sandkit.</footer>
+
+</div>
+</body>
+</html>

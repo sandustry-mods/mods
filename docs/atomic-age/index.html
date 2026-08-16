@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atomic Age — Sandustry mod</title>
+<meta name="description" content="A nuclear production chain for Sandustry: silicon and acid chemistry, a uranium fuel cycle, and a reactor that turns pellets into power.">
+<style>
+  :root {
+    --bg: #0e1116; --panel: #161b23; --panel-2: #1d232d; --line: #2b3441;
+    --text: #dbe3ee; --dim: #8b98aa; --accent: #7ad46b; --warn: #f59e0b;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 940px; margin: 0 auto; padding: 40px 20px 80px; }
+  header { margin-bottom: 32px; border-bottom: 1px solid var(--line); padding-bottom: 24px; }
+  h1 { font-size: 30px; margin: 0 0 8px; letter-spacing: -.02em; }
+  h2 { font-size: 20px; margin: 40px 0 12px; letter-spacing: -.01em; }
+  h3 { font-size: 16px; margin: 24px 0 8px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+  p { margin: 0 0 14px; }
+  a { color: var(--accent); }
+  .lede { color: var(--dim); font-size: 17px; }
+  .langs { float: right; font-size: 13px; color: var(--dim); }
+  .langs a { margin-left: 8px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin: 16px 0; }
+  .icon { image-rendering: pixelated; vertical-align: middle; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { color: var(--dim); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+  .mono { font-family: var(--mono); font-size: 13px; }
+  .dim { color: var(--dim); font-size: 14px; }
+  .item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .item .name { font-size: 14px; }
+  .count { font-family: var(--mono); font-size: 12px; background: var(--panel-2);
+    border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+  .chance { font-family: var(--mono); font-size: 12px; color: var(--dim); }
+  .plus { color: var(--dim); margin: 0 8px; }
+  .arrow { color: var(--accent); font-size: 18px; text-align: center; width: 40px; }
+  .side { min-width: 240px; }
+  .where { color: var(--dim); font-size: 13px; white-space: nowrap; }
+  .scroll { overflow-x: auto; }
+  .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0; }
+  .chain .step { display: inline-flex; align-items: center; gap: 6px; background: var(--panel-2);
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+  .chain .to { color: var(--dim); }
+  pre { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px;
+    padding: 14px 16px; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.5; }
+  .note { border-left: 3px solid var(--warn); padding-left: 14px; color: var(--dim); }
+  figure { margin: 18px 0; }
+  figure img { width: 100%; height: auto; display: block; border: 1px solid var(--line);
+    border-radius: 10px; image-rendering: pixelated; }
+  figcaption { color: var(--dim); font-size: 13px; margin-top: 8px; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="langs">English · <a href="ru/">Русский</a></div>
+  <h1>Atomic Age</h1>
+  <p class="lede">A nuclear production chain for <a href="https://store.steampowered.com/app/2434350/Sandustry/">Sandustry</a>:
+  smelt sand into silicon, make acid, leach uranium out of redsand, enrich it, press it into pellets and burn them in a reactor.
+  Built on the game's official Sandkit API — no third-party loader.</p>
+  <p class="dim">Part of <a href="https://github.com/sandustry-mods/mods">uolkx's mods</a>. This page is generated from the mod's own recipe tables, so it cannot drift from what the machines do.</p>
+</header>
+
+<h2>The chain, end to end</h2>
+<div class="panel">
+  <div class="chain">
+    <span class="step"><img class="icon" src="icons/sand.png" width="24" height="24" alt=""> Sand</span><span class="to">→ smelter →</span>
+    <span class="step"><img class="icon" src="icons/silicon.png" width="24" height="24" alt=""> Silicon</span><span class="to">+</span>
+    <span class="step"><img class="icon" src="icons/liquidGold.png" width="24" height="24" alt=""> Liquid Gold</span><span class="to">→ chemical vat →</span>
+    <span class="step"><img class="icon" src="icons/dopedSilicon.png" width="24" height="24" alt=""> Doped Silicon</span><span class="to">+ acid →</span>
+    <span class="step"><img class="icon" src="icons/wafer.png" width="24" height="24" alt=""> Wafer</span>
+  </div>
+  <div class="chain">
+    <span class="step"><img class="icon" src="icons/oil.png" width="24" height="24" alt=""> Oil</span><span class="to">/</span>
+    <span class="step"><img class="icon" src="icons/basalt.png" width="24" height="24" alt=""> Cinder</span><span class="to">→ smelter →</span>
+    <span class="step"><img class="icon" src="icons/sulfur.png" width="24" height="24" alt=""> Sulphur</span><span class="to">+</span>
+    <span class="step"><img class="icon" src="icons/water.png" width="24" height="24" alt=""> Water</span><span class="to">→ chemical vat →</span>
+    <span class="step"><img class="icon" src="icons/acid.png" width="24" height="24" alt=""> Acid</span>
+  </div>
+  <div class="chain">
+    <span class="step"><img class="icon" src="icons/sandium.png" width="24" height="24" alt=""> Redsand</span><span class="to">+ acid →</span>
+    <span class="step"><img class="icon" src="icons/yellowcake.png" width="24" height="24" alt=""> Yellowcake</span><span class="to">→ centrifuge →</span>
+    <span class="step"><img class="icon" src="icons/enrichedUranium.png" width="24" height="24" alt=""> Enriched Uranium</span><span class="to">→ synthesizer →</span>
+    <span class="step"><img class="icon" src="icons/fuelPellet.png" width="24" height="24" alt=""> Fuel Pellet</span><span class="to">→ the reactor → ⚡</span>
+  </div>
+  <div class="chain">
+    <span class="step"><img class="icon" src="icons/spentFuel.png" width="24" height="24" alt=""> Spent Fuel</span><span class="to">+ acid →</span>
+    <span class="step"><img class="icon" src="icons/yellowcake.png" width="24" height="24" alt=""> Yellowcake</span><span class="to">(the cycle closes)</span>
+  </div>
+</div>
+
+<h2>Nothing reacts by accident</h2>
+<p>There are no contact reactions in this mod, deliberately. Sandkit's contact recipes have no probability and no
+conditions — a <em>water + sulphur</em> rule would fire on every touching pair of cells, everywhere on the map, every tick.
+Water is not rare in Sandustry: lakes, flooded shafts, rain, Lumlings. One spilled load of sulphur near a shore would
+become an unstoppable acid front.</p>
+<p>So mixing only happens inside a machine you deliberately fed. Sulphur dropped in a lake is just sulphur in a lake.
+The bonus: a machine can do what a contact recipe cannot — real ratios, an energy cost and a buffer.</p>
+
+<h2>Recipes</h2>
+
+<h3>Smelter</h3>
+<p class="dim">Vanilla machine. Melts what lies on top of it, fuelled by heat from a Thermal Buffer or lava.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Input</th><th></th><th>Output</th><th>Machine</th></tr></thead>
+  <tbody>
+      <tr>
+        <td class="side"><span class="item"><img class="icon" src="icons/sand.png" width="24" height="24" alt=""><span class="count">1</span><span class="name">Sand</span></span></td>
+        <td class="arrow">→</td>
+        <td class="side"><span class="item"><img class="icon" src="icons/silicon.png" width="24" height="24" alt=""><span class="name">Silicon</span></span><span class="chance">80%</span></td>
+        <td class="where">Smelter · optional</td>
+      </tr>
+      <tr>
+        <td class="side"><span class="item"><img class="icon" src="icons/oil.png" width="24" height="24" alt=""><span class="count">1</span><span class="name">Oil</span></span></td>
+        <td class="arrow">→</td>
+        <td class="side"><span class="item"><img class="icon" src="icons/sulfur.png" width="24" height="24" alt=""><span class="name">Sulphur</span></span><span class="chance">70%</span></td>
+        <td class="where">Smelter</td>
+      </tr>
+      <tr>
+        <td class="side"><span class="item"><img class="icon" src="icons/basalt.png" width="24" height="24" alt=""><span class="count">1</span><span class="name">Cinder</span></span></td>
+        <td class="arrow">→</td>
+        <td class="side"><span class="item"><img class="icon" src="icons/sulfur.png" width="24" height="24" alt=""><span class="name">Sulphur</span></span><span class="chance">35%</span></td>
+        <td class="where">Smelter · optional</td>
+      </tr></tbody>
+</table></div>
+<p class="note">Smelter products are deliberately lighter than their feedstock (silicon 130 against sand 150,
+sulphur 45 against cinder 50). The Smelter replaces material in place, so a heavier product would sit on the
+machine's face and jam it — the next load could never reach the heat.</p>
+
+<h3>Where the feedstock comes from</h3>
+<p class="dim">Sand is everywhere. Oil is found in the world and is the good route to sulphur.
+<strong>Cinder</strong> is not lying around: it is dug out of <em>Scoria</em> rock — and Scoria is renewable, which is the point.
+Drop snow from a Snowmaker onto lava and the lava sets into Scoria, cascading up to twenty cells at a time; mine that and you get Cinder.
+So sulphur never runs out, it is just slow: water → Snowmaker → snow → lava → Scoria → Cinder → Smelter, at 35% per piece against oil's 70%.</p>
+
+<h3>Chemical Vat</h3>
+<p class="dim">Open-topped 4×4 vessel. Drop ingredients in from above, it holds them until a full set is present, then
+drops the product out of the bottom for 40 energy.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Inputs</th><th></th><th>Outputs</th><th>Machine</th></tr></thead>
+  <tbody>
+      <tr>
+        <td class="side"><span class="item"><img class="icon" src="icons/water.png" width="24" height="24" alt=""><span class="count">3</span><span class="name">Water</span></span><span class="plus">+</span><span class="item"><img class="icon" src="icons/sulfur.png" width="24" height="24" alt=""><span class="count">1</span><span class="name">Sulphur</span></span></td>
+        <td class="arrow">→</td>
+        <td class="side"><span class="item"><img class="icon" src="icons/acid.png" width="24" height="24" alt=""><span class="count">3</span><span class="name">Acid</span></span></td>
+        <td class="where"><img class="icon" src="icons/uolkxChemicalVat.png" width="20" height="20" alt=""> Chemical Vat</td>
+      </tr>
+      <tr>
+        <td class="side"><span class="item"><img class="icon" src="icons/silicon.png" width="24" height="24" alt=""><span class="count">3</span><span class="name">Silicon</span></span><span class="plus">+</span><span class="item"><img class="icon" src="icons/liquidGold.png" width="24" height="24" alt=""><span class="count">1</span><span class="name">Liquid Gold</span></span></td>
+        <td class="arrow">→</td>
+        <td class="side"><span class="item"><img class="icon" src="icons/dopedSilicon.png" width="24" height="24" alt=""><span class="count">3</span><span class="name">Doped Silicon</span></span></td>
+        <td class="where"><img class="icon" src="icons/uolkxChemicalVat.png" width="20" height="20" alt=""> Chemical Vat</td>
+      </tr>
+      <tr>
+        <td class="side"><span class="item"><img class="icon" src="icons/dopedSilicon.png" width="24" height="24" alt=""><span class="count">2</span><span class="name">Doped Silicon</span></span><span class="plus">+</span><span class="item"><img class="icon" src="icons/acid.png" width="24" height="24" alt=""><span class="count">2</span><span class="name">Acid</span></span></td>
+        <td class="arrow">→</td>
+        <td class="side"><span class="item"><img class="icon" src="icons/wafer.png" width="24" height="24" alt=""><span class="count">1</span><span class="name">Wafer</span></span><span class="plus">+</span><span class="item"><img class="icon" src="icons/water.png" width="24" height="24" alt=""><span class="count">2</span><span class="name">Water</span></span></td>
+        <td class="where"><img class="icon" src="icons/uolkxChemicalVat.png" width="20" height="20" alt=""> Chemical Vat</td>
+      </tr>
+      <tr>
+        <td class="side"><span class="item"><img class="icon" src="icons/sandium.png" width="24" height="24" alt=""><span class="count">6</span><span class="name">Redsand</span></span><span class="plus">+</span><span class="item"><img class="icon" src="icons/acid.png" width="24" height="24" alt=""><span class="count">3</span><span class="name">Acid</span></span></td>
+        <td class="arrow">→</td>
+        <td class="side"><span class="item"><img class="icon" src="icons/yellowcake.png" width="24" height="24" alt=""><span class="count">2</span><span class="name">Yellowcake</span></span></td>
+        <td class="where"><img class="icon" src="icons/uolkxChemicalVat.png" width="20" height="20" alt=""> Chemical Vat</td>
+      </tr>
+      <tr>
+        <td class="side"><span class="item"><img class="icon" src="icons/spentFuel.png" width="24" height="24" alt=""><span class="count">4</span><span class="name">Spent Fuel</span></span><span class="plus">+</span><span class="item"><img class="icon" src="icons/acid.png" width="24" height="24" alt=""><span class="count">4</span><span class="name">Acid</span></span></td>
+        <td class="arrow">→</td>
+        <td class="side"><span class="item"><img class="icon" src="icons/yellowcake.png" width="24" height="24" alt=""><span class="count">1</span><span class="name">Yellowcake</span></span></td>
+        <td class="where"><img class="icon" src="icons/uolkxChemicalVat.png" width="20" height="20" alt=""> Chemical Vat</td>
+      </tr></tbody>
+</table></div>
+
+<h3>Centrifuge</h3>
+<p class="dim">Splits yellowcake. Deterministic — no dice rolls, so a uranium line can be sized on paper.
+Costs 400 energy per run.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Inputs</th><th></th><th>Outputs</th><th>Machine</th></tr></thead>
+  <tbody>
+      <tr>
+        <td class="side"><span class="item"><img class="icon" src="icons/yellowcake.png" width="24" height="24" alt=""><span class="count">4</span><span class="name">Yellowcake</span></span></td>
+        <td class="arrow">→</td>
+        <td class="side"><span class="item"><img class="icon" src="icons/enrichedUranium.png" width="24" height="24" alt=""><span class="count">1</span><span class="name">Enriched Uranium</span></span><span class="plus">+</span><span class="item"><img class="icon" src="icons/depletedUranium.png" width="24" height="24" alt=""><span class="count">3</span><span class="name">Depleted Uranium</span></span></td>
+        <td class="where"><img class="icon" src="icons/uolkxCentrifuge.png" width="20" height="20" alt=""> Centrifuge</td>
+      </tr></tbody>
+</table></div>
+
+<h3>Synthesizer</h3>
+<p class="dim">The vanilla Synthesizer (Aurixite Crystallizer) is the fuel press. It fills all sixteen cells of its area
+with one element, then converts the batch for ~800 energy.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Inputs</th><th></th><th>Outputs</th><th>Machine</th></tr></thead>
+  <tbody>
+      <tr>
+        <td class="side"><span class="item"><img class="icon" src="icons/enrichedUranium.png" width="24" height="24" alt=""><span class="count">16</span><span class="name">Enriched Uranium</span></span></td>
+        <td class="arrow">→</td>
+        <td class="side"><span class="item"><img class="icon" src="icons/fuelPellet.png" width="24" height="24" alt=""><span class="count">16</span><span class="name">Fuel Pellet</span></span></td>
+        <td class="where">Synthesizer · 800 energy</td>
+      </tr></tbody>
+</table></div>
+
+<h2>The reactor</h2>
+<p>A Reactor Core burns fuel pellets into heat, and heat is measured in the same units as grid energy — so a core rated
+3000/s can feed turbine sections worth 3000 energy per second.</p>
+
+<h3>Layout</h3>
+<pre>       ^^^^        ^  fuel dropped in from above
+  ~~~ #CC# ~~~     #  core, C throat
+  ~~~ #CC# ~~~     ~  water, up to 3 cells out on either side
+  ~~~ #### ~~~
+  ~~~ wwww ~~~     w  spent fuel drops here, into water if that is what is below</pre>
+<figure>
+  <img src="reactor-build.png" alt="">
+  <figcaption>A working build: the core with its bank of Turbine Sections running off to the right, a pool of water beside it fed by a pump, and the tooltip reporting what it is doing — burning, two pellets and eighteen water inside, four turbines delivering.</figcaption>
+</figure>
+<p>Turbine Sections attach to the core and to each other, so a bank of them counts as long as each touches the core or
+another section. Every section moves up to 1000 heat per second into the grid; the core's output is the ceiling, so
+extra sections are never wasted, they just idle.</p>
+
+<h3>Two ways to take the power out</h3>
+<div class="scroll"><table>
+  <thead><tr><th>Route</th><th>How</th><th>Output</th></tr></thead>
+  <tbody>
+    <tr><td><img class="icon" src="icons/uolkxTurbineSection.png" width="20" height="20" alt=""> Turbine Sections</td>
+        <td class="dim">Bolt onto the core, wire them to a Power Brick</td>
+        <td class="mono">3000/s</td></tr>
+    <tr><td>Steam vent</td>
+        <td class="dim">No sections — the core vents steam upwards for ordinary Steam Turbines</td>
+        <td class="mono">≈200/s</td></tr>
+  </tbody>
+</table></div>
+<p class="note">The steam route is capacity-limited on purpose: one vanilla steam particle carries 10 energy,
+so a full-output core would need hundreds of particles per second. That is the load turbine sections exist to avoid.</p>
+
+<h3>It cannot break</h3>
+<p>The core burns fuel only as fast as its heat can leave. One pellet is therefore worth
+<strong>180 000 energy in every mode</strong> — a full turbine bank spends it in 60s, a bare steam vent takes far
+longer and wastes nothing. No turbines and no water is simply an idle reactor, not a ruined one. Above 6 000 heat output
+tapers off; at 12 000 it stops entirely until things cool down.</p>
+<p class="note">A reactor running flat out sits at <em>zero</em> heat — everything it makes leaves immediately. That is
+working correctly, not stalling. Watch the tooltip line (<span class="mono">4 turbines: 3000/s</span>)
+and your battery charge instead.</p>
+
+<h2>Elements</h2>
+<p class="dim">All 13 are registered at once, including the ones only later phases produce: element type ids are handed out in
+registration order and stored as numbers in the save, so inserting one later would turn stored yellowcake into something else.
+None of them occur in the world naturally — every one is a machine product.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Element</th><th>Matter</th><th>Density</th><th>What it is</th></tr></thead>
+  <tbody>
+      <tr>
+        <td><img class="icon" src="icons/silicon.png" width="24" height="24" alt=""> <strong>Silicon</strong></td>
+        <td class="mono">Solid</td>
+        <td class="mono">130</td>
+        <td class="dim">Sand smelted down to the element. Lighter than sand, so it floats clear of the smelter.</td>
+      </tr>
+      <tr>
+        <td><img class="icon" src="icons/sulfur.png" width="24" height="24" alt=""> <strong>Sulphur</strong></td>
+        <td class="mono">Solid</td>
+        <td class="mono">45</td>
+        <td class="dim">A light yellow powder smelted out of oil or cinder. Rises out of both, and is inert until you put it in a vat with water.</td>
+      </tr>
+      <tr>
+        <td><img class="icon" src="icons/acid.png" width="24" height="24" alt=""> <strong>Acid</strong></td>
+        <td class="mono">Liquid</td>
+        <td class="mono">110</td>
+        <td class="dim">Made from water and sulphur in a Chemical Vat. Dissolves what a vat tells it to and nothing else.</td>
+      </tr>
+      <tr>
+        <td><img class="icon" src="icons/dopedSilicon.png" width="24" height="24" alt=""> <strong>Doped Silicon</strong></td>
+        <td class="mono">Solid</td>
+        <td class="mono">170</td>
+        <td class="dim">Silicon mixed with liquid gold. One acid bath away from being a wafer.</td>
+      </tr>
+      <tr>
+        <td><img class="icon" src="icons/wafer.png" width="24" height="24" alt=""> <strong>Wafer</strong></td>
+        <td class="mono">Solid</td>
+        <td class="mono">175</td>
+        <td class="dim">Etched doped silicon. The control electronics later machines are going to want.</td>
+      </tr>
+      <tr>
+        <td><img class="icon" src="icons/yellowcake.png" width="24" height="24" alt=""> <strong>Yellowcake</strong></td>
+        <td class="mono">Solid</td>
+        <td class="mono">200</td>
+        <td class="dim">Uranium concentrate leached out of redsand with acid. Needs enriching before it is fuel.</td>
+      </tr>
+      <tr>
+        <td><img class="icon" src="icons/enrichedUranium.png" width="24" height="24" alt=""> <strong>Enriched Uranium</strong></td>
+        <td class="mono">Solid</td>
+        <td class="mono">220</td>
+        <td class="dim">The fissile fraction of yellowcake. A Synthesizer presses sixteen of them into fuel pellets.</td>
+      </tr>
+      <tr>
+        <td><img class="icon" src="icons/depletedUranium.png" width="24" height="24" alt=""> <strong>Depleted Uranium</strong></td>
+        <td class="mono">Solid</td>
+        <td class="mono">240</td>
+        <td class="dim">What is left after enrichment. Dense, dull, and nothing consumes it yet - a breeder blanket will.</td>
+      </tr>
+      <tr>
+        <td><img class="icon" src="icons/fuelPellet.png" width="24" height="24" alt=""> <strong>Fuel Pellet</strong></td>
+        <td class="mono">Solid</td>
+        <td class="mono">230</td>
+        <td class="dim">Pressed reactor fuel. A Reactor Core burns it, and what is left comes out as spent fuel.</td>
+      </tr>
+      <tr>
+        <td><img class="icon" src="icons/spentFuel.png" width="24" height="24" alt=""> <strong>Spent Fuel</strong></td>
+        <td class="mono">Solid</td>
+        <td class="mono">235</td>
+        <td class="dim">A used pellet. A vat and enough acid will get some of the uranium back.</td>
+      </tr>
+      <tr>
+        <td><img class="icon" src="icons/deuterium.png" width="24" height="24" alt=""> <strong>Deuterium</strong></td>
+        <td class="mono">Gas</td>
+        <td class="mono">15</td>
+        <td class="dim">Heavy hydrogen. Fusion fuel, for a phase that is not written yet.</td>
+      </tr>
+      <tr>
+        <td><img class="icon" src="icons/tritium.png" width="24" height="24" alt=""> <strong>Tritium</strong></td>
+        <td class="mono">Gas</td>
+        <td class="mono">18</td>
+        <td class="dim">Bred from depleted uranium beside a running reactor. The other half of fusion fuel.</td>
+      </tr>
+      <tr>
+        <td><img class="icon" src="icons/plasma.png" width="24" height="24" alt=""> <strong>Plasma</strong></td>
+        <td class="mono">Wisp</td>
+        <td class="mono">5</td>
+        <td class="dim">Fusing fuel, held in a magnetic bottle. Do not stand in it.</td>
+      </tr></tbody>
+</table></div>
+
+<h2>Machines hold what you feed them</h2>
+<p>A machine takes at most 2 batches' worth of any one ingredient and leaves the rest lying in its
+cavity, where you can take it back with the grabber. Demolish a machine and it hands back everything it was holding.
+Hover any machine with the grabber to see its contents, the recipe it is closest to, and what it is short of.</p>
+
+<h2>Settings</h2>
+
+<div class="scroll"><table>
+  <thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead>
+  <tbody>
+      <tr>
+        <td class="mono">Mod enabled</td>
+        <td class="mono">true</td>
+        <td class="dim">Turn the mod off without unsubscribing. Machines stay built but stop working immediately - vats stop reacting, reactors stop burning. The smelting recipes can only be withdrawn at load, so switching this off leaves them working until the next restart.</td>
+      </tr>
+      <tr>
+        <td class="mono">Energy per reaction</td>
+        <td class="mono">40</td>
+        <td class="dim">What one Chemical Vat reaction draws from the grid. 0 makes the vat run for free, which is the way to use it before you have electricity.</td>
+      </tr>
+      <tr>
+        <td class="mono">Energy per enrichment</td>
+        <td class="mono">400</td>
+        <td class="dim">What one Centrifuge run draws from the grid to turn four Yellowcake into one Enriched and three Depleted Uranium. Enrichment is meant to be the expensive step of the fuel cycle.</td>
+      </tr>
+      <tr>
+        <td class="mono">Reactor heat per second</td>
+        <td class="mono">3000</td>
+        <td class="dim">How much heat a Reactor Core makes while a pellet burns, in the same units as grid energy. This is the ceiling on what its turbine sections can deliver. Applies to reactors already built.</td>
+      </tr>
+      <tr>
+        <td class="mono">Turbine section output</td>
+        <td class="mono">1000</td>
+        <td class="dim">How much heat one Turbine Section moves into the grid per second. Sections chain, so a bank of any shape counts as long as each one touches the core or another section; the core's own output is the ceiling, so extra sections simply idle rather than going to waste.</td>
+      </tr>
+      <tr>
+        <td class="mono">Reactor effects</td>
+        <td class="mono">true</td>
+        <td class="dim">Sparks and a glow at a Reactor Core while it is delivering power. A reactor at full output sits at zero heat, because everything it makes leaves immediately, so this is how you tell it apart from a dead one.</td>
+      </tr>
+      <tr>
+        <td class="mono">Smelt sand into Silicon</td>
+        <td class="mono">true</td>
+        <td class="dim">Claims sand as a Smelter input. Turn off if another mod wants sand in the Smelter, or if you would rather not have your sand smelted by accident. Read once at load, so changing it needs a restart.</td>
+      </tr>
+      <tr>
+        <td class="mono">Smelt Cinder into Sulphur</td>
+        <td class="mono">true</td>
+        <td class="dim">A fallback source of sulphur for worlds where oil is out of reach. Cinder is dug out of Scoria, which you can make more of by dropping snow on lava, so this route is slow but never runs out. Read once at load.</td>
+      </tr>
+      <tr>
+        <td class="mono">Research cost</td>
+        <td class="mono">2000</td>
+        <td class="dim">Gold cost of the Chemistry node. The vanilla Smelter it hangs off costs 3000. Read once when the tech tree is built, so changing it needs a game restart.</td>
+      </tr>
+      <tr>
+        <td class="mono">Fuel research cost</td>
+        <td class="mono">4000</td>
+        <td class="dim">Gold cost of the Nuclear Fuel node, which unlocks the Centrifuge and the fuel pellet recipe. It hangs off Industrial Chemistry. Read once when the tech tree is built, so changing it needs a game restart.</td>
+      </tr>
+      <tr>
+        <td class="mono">Fission research cost</td>
+        <td class="mono">6000</td>
+        <td class="dim">Gold cost of the Fission Power node, which unlocks the Reactor Core and the Turbine Section. It hangs off Nuclear Fuel. Read once when the tech tree is built, so changing it needs a game restart.</td>
+      </tr>
+      <tr>
+        <td class="mono">Log to console</td>
+        <td class="mono">false</td>
+        <td class="dim">Prints what each machine swallows, reacts and drops, and what a reactor is doing with its heat. For troubleshooting and for balancing recipes.</td>
+      </tr></tbody>
+</table></div>
+
+<footer>Generated from <span class="mono">mods/atomic-age/main.js</span> by <span class="mono">scripts/build-atomic-age-docs.js</span>.
+  Sandustry mod v0.1.0 · built on the official Sandkit API.</footer>
+
+</div>
+</body>
+</html>

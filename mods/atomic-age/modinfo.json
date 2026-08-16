@@ -1,0 +1,107 @@
+{
+	"manifestVersion": 1,
+	"id": "uolkx.atomic-age",
+	"name": "Atomic Age",
+	"version": "0.1.0",
+	"apiVersion": 1,
+	"entry": "main.js",
+	"author": "uolkx",
+	"description": "ALPHA - a complete nuclear production chain, from smelting sand to a working reactor. Expect rough edges and breaking changes between updates.\n\nAdds silicon, sulphur and acid chemistry, a uranium fuel cycle, and a reactor that turns fuel pellets into power.\n\nWHAT IS IN THIS VERSION\nSmelting recipes: sand becomes Silicon, oil (or Cinder, if you have no oil) becomes Sulphur. Both use the vanilla Smelter and its heat from a Thermal Buffer or lava.\n\nThe Chemical Vat is an open-topped 4x4 vessel. Drop elements in through the top, and when it holds a full set of ingredients it reacts and drops the product out of the bottom. It runs on electricity and can be switched off like any other machine.\n\nHover a vat with the grabber, the way you would read a Thermal Buffer's temperature, and it tells you what it is holding, which recipe it is closest to, what it is still short of, and whether it is stuck because there is nowhere to drop the product.\n\nA vat only takes two batches' worth of any ingredient and leaves the rest lying in the cavity, so it cannot quietly swallow a tank of acid. Demolish one and it hands back everything it was holding.\n\nThe elements document themselves too: hover sulphur, acid or silicon with the grabber and the game lists the machines they go into, the elements they react with, and the recipes themselves, in the same panel that tells you water freezes. Those lines are generated from the recipe tables, so they always match what the machines actually do - including recipes you switched off, which are not advertised.\n\nRecipes: Water + Sulphur makes Acid. Silicon + Liquid Gold makes Doped Silicon. Doped Silicon + Acid makes a Wafer. Redsand + Acid leaches Yellowcake.\n\nTHE FUEL CYCLE\nThe Centrifuge splits four Yellowcake into one Enriched Uranium and three Depleted Uranium - always, no dice rolls, so a line can be sized on paper. It is the expensive machine of the two.\n\nEnriched Uranium is pressed into Fuel Pellets by the vanilla Synthesizer, which already collects 16 of one element and converts the batch. Spent Fuel from the reactor goes back into a vat with acid and comes out as Yellowcake again.\n\nTHE REACTOR\nThe Reactor Core burns pellets and makes heat. Feed it Fuel Pellets from above. It pulls cooling water from up to three cells out on either side, so a pool beside it is enough - the space underneath does not have to be flooded. Spent Fuel drops out of the bottom, into water if that is what is down there, ready for a belt to carry it back to a vat with acid.\n\nThere are two ways to take the power out. Turbine Sections bolt onto the core and move its heat straight into your grid - they chain, so a bank of them counts as long as each one touches the core or another section. Like any generator they store nothing: run a wire from them to a Power Brick or an Energy Connector network, or the heat has nowhere to go and the reactor just sits there (the tooltip says so). A core with no sections vents steam upwards instead, for ordinary Steam Turbines - cheaper to reach, but a vent passes only so much steam per second, so it cannot carry a core at full output.\n\nA reactor cannot break. Run it hot and it throttles itself; run it with no cooling at all and it burns fuel for nothing until it cools down. The cost of carelessness is wasted uranium, not a rebuilt base.\n\nNOTHING REACTS BY ACCIDENT\nThere are no contact reactions in this mod, on purpose. Sulphur spilled into a lake is just sulphur in a lake; acid poured over Redsand is just a mess. Mixing happens only inside a vat you deliberately fed. Every element the mod adds is a machine product - none of them occur in the world on their own.\n\nRESEARCH\nThree nodes in the heat branch, each hanging off the last: Industrial Chemistry (2000 gold, the vat and the smelting recipes) off the vanilla Smelter, then Nuclear Fuel (4000, the Centrifuge and fuel pellets), then Fission Power (6000, the Reactor Core and Turbine Sections). All three costs are settings.\n\nGUIDE\nFull recipe tables, the reactor layout and every number: https://sandustry-mods.github.io/mods/atomic-age/ (also in Russian).\n\nKNOWN LIMITATIONS\n- Machine tooltips and the element interaction lines are English only. They are assembled at hover time out of element names instead of translation keys, so they do not follow the game's language setting.\n- Leave the cells under a Chemical Vat or Centrifuge clear. They drop their product downwards, and a machine standing on a floor fills up and stops. A Reactor Core is the exception: it will drop spent fuel into water if it has to.\n- The sand recipe claims sand as a Smelter input. Any other mod that wants sand in a Smelter will conflict with it - that recipe can be switched off in the settings.\n- Fusion elements (deuterium, tritium, plasma) are registered now but not yet produced by anything. They exist so that a later update does not shift element ids and break your save.\n- Uninstalling the mod while its machines are built leaves them in the save as an unknown structure type, drawn as a plain block, and any of its elements lying around become something else. Clear them out before unsubscribing.",
+	"dependencies": [],
+	"loadOrder": 0,
+	"configSchema": {
+		"enabled": {
+			"type": "boolean",
+			"default": true,
+			"labelKey": "Mod enabled",
+			"descriptionKey": "Turn the mod off without unsubscribing. Machines stay built but stop working immediately - vats stop reacting, reactors stop burning. The smelting recipes can only be withdrawn at load, so switching this off leaves them working until the next restart."
+		},
+		"energyPerReaction": {
+			"type": "number",
+			"default": 40,
+			"min": 0,
+			"max": 500,
+			"step": 10,
+			"labelKey": "Energy per reaction",
+			"descriptionKey": "What one Chemical Vat reaction draws from the grid. 0 makes the vat run for free, which is the way to use it before you have electricity."
+		},
+		"energyPerEnrichment": {
+			"type": "number",
+			"default": 400,
+			"min": 0,
+			"max": 5000,
+			"step": 50,
+			"labelKey": "Energy per enrichment",
+			"descriptionKey": "What one Centrifuge run draws from the grid to turn four Yellowcake into one Enriched and three Depleted Uranium. Enrichment is meant to be the expensive step of the fuel cycle."
+		},
+		"reactorHeatPerSecond": {
+			"type": "number",
+			"default": 3000,
+			"min": 100,
+			"max": 50000,
+			"step": 100,
+			"labelKey": "Reactor heat per second",
+			"descriptionKey": "How much heat a Reactor Core makes while a pellet burns, in the same units as grid energy. This is the ceiling on what its turbine sections can deliver. Applies to reactors already built."
+		},
+		"turbinePowerPerSecond": {
+			"type": "number",
+			"default": 1000,
+			"min": 50,
+			"max": 20000,
+			"step": 50,
+			"labelKey": "Turbine section output",
+			"descriptionKey": "How much heat one Turbine Section moves into the grid per second. Sections chain, so a bank of any shape counts as long as each one touches the core or another section; the core's own output is the ceiling, so extra sections simply idle rather than going to waste."
+		},
+		"showEffects": {
+			"type": "boolean",
+			"default": true,
+			"labelKey": "Reactor effects",
+			"descriptionKey": "Sparks and a glow at a Reactor Core while it is delivering power. A reactor at full output sits at zero heat, because everything it makes leaves immediately, so this is how you tell it apart from a dead one."
+		},
+		"sandRecipe": {
+			"type": "boolean",
+			"default": true,
+			"labelKey": "Smelt sand into Silicon",
+			"descriptionKey": "Claims sand as a Smelter input. Turn off if another mod wants sand in the Smelter, or if you would rather not have your sand smelted by accident. Read once at load, so changing it needs a restart."
+		},
+		"basaltRecipe": {
+			"type": "boolean",
+			"default": true,
+			"labelKey": "Smelt Cinder into Sulphur",
+			"descriptionKey": "A fallback source of sulphur for worlds where oil is out of reach. Cinder is dug out of Scoria, which you can make more of by dropping snow on lava, so this route is slow but never runs out. Read once at load."
+		},
+		"researchCost": {
+			"type": "number",
+			"default": 2000,
+			"min": 0,
+			"max": 100000,
+			"step": 250,
+			"labelKey": "Research cost",
+			"descriptionKey": "Gold cost of the Chemistry node. The vanilla Smelter it hangs off costs 3000. Read once when the tech tree is built, so changing it needs a game restart."
+		},
+		"fuelResearchCost": {
+			"type": "number",
+			"default": 4000,
+			"min": 0,
+			"max": 100000,
+			"step": 250,
+			"labelKey": "Fuel research cost",
+			"descriptionKey": "Gold cost of the Nuclear Fuel node, which unlocks the Centrifuge and the fuel pellet recipe. It hangs off Industrial Chemistry. Read once when the tech tree is built, so changing it needs a game restart."
+		},
+		"fissionResearchCost": {
+			"type": "number",
+			"default": 6000,
+			"min": 0,
+			"max": 100000,
+			"step": 250,
+			"labelKey": "Fission research cost",
+			"descriptionKey": "Gold cost of the Fission Power node, which unlocks the Reactor Core and the Turbine Section. It hangs off Nuclear Fuel. Read once when the tech tree is built, so changing it needs a game restart."
+		},
+		"debugLog": {
+			"type": "boolean",
+			"default": false,
+			"labelKey": "Log to console",
+			"descriptionKey": "Prints what each machine swallows, reacts and drops, and what a reactor is doing with its heat. For troubleshooting and for balancing recipes."
+		}
+	}
+}
