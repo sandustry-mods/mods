@@ -27,7 +27,7 @@ Tested, reverted, documented — do not spend the afternoon on it again.
 | `debug-toggle` | `uolkx.debug-toggle` | switches for the game's built-in debug tools | 3783406459 |
 | `steam-turbine-mk2` | `uolkx.steam-turbine-mk2` | second-tier steam turbine, ×N energy per steam | 3783707406 |
 | `atomic-age` | `uolkx.atomic-age` | nuclear chain: acid chemistry, uranium fuel cycle, reactor + turbine sections | 3784544373 |
-| `map-studio` | `uolkx.map-studio` | seed-based world generator, writes .custommap and plays it | not published |
+| `map-studio` | `uolkx.map-studio` | seed-based world generator, writes .custommap and plays it | 3784669879 |
 | `stuck-mouse-fix` | `uolkx.stuck-mouse-fix` | replays mouse releases the game misses, so a button cannot stay held | 3784803741 |
 
 Keep this table current — it is the only place the Workshop ids are written down
