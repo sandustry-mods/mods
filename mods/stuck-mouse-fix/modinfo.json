@@ -1,0 +1,38 @@
+{
+	"manifestVersion": 1,
+	"id": "uolkx.stuck-mouse-fix",
+	"name": "Stuck Mouse Button Fix",
+	"version": "0.3.0",
+	"apiVersion": 1,
+	"entry": "main.js",
+	"author": "uolkx",
+	"description": "ALPHA - early version, expect rough edges and breaking changes between updates. Feedback and bug reports are very welcome.\n\nSometimes a mouse button stays down. The vacuum keeps spraying, the corraller keeps firing, a right-click tool keeps cancelling - and clicking again does not help, because as far as the game is concerned you never let go. This mod hands the game the release it missed.\n\nWHY IT HAPPENS\nThe game tracks each mouse button as a state machine. The press is picked up on the game canvas, the release on the page body, and the button only leaves the held state when that second handler runs.\n\nOn macOS the right button sends no release event at all - measured from a log of the game running. The left button reports a release twice over; the right button reports a press, then a context-menu request raised from that same press, and then nothing ever again. So the right button stays held until some later event happens to report the button state.\n\nTwo smaller holes exist on every platform: taking the cursor off the window releases only the LEFT button and leaves the other two held, and a release that does not bubble all the way through - swallowed by an interface panel, or reported under a different button number than the press - never updates anything.\n\nWHAT THE MOD DOES\n- Compares the real button state against the game's on every pointer event, and replays the missing release to the game. On macOS this is what ends the stuck right button, and it happens on the first movement of the mouse.\n- Watches every release event the platform does send, including the ones the game does not listen to, so a release that arrives is acted on immediately.\n- Releases all three buttons when the cursor leaves the window, matching what the game already does for the left button.\n- Adds a rebindable panic key (F8 by default) that force-releases every button.\n\nThe release is replayed as a real event on the element the game already listens to, so the button leaves the held state through the game's own code and tools that act on release still behave normally. Nothing is written into the game's input state directly, and nothing touches your save.\n\nKNOWN LIMITATIONS\nOn macOS the right button cannot be cleared while the mouse sits perfectly still, because the system sends the page nothing at all to react to. Move the mouse a pixel and it clears; the panic key is there for the rest. Cancelling the press, the usual advice for this, was tried and does not work - it neither suppresses the context-menu request nor brings the release back.\n\nIf a button still sticks, turn on 'Log mouse events' and send the console output - the exact event sequence is what identifies the cause.",
+	"dependencies": [],
+	"loadOrder": 0,
+	"configSchema": {
+		"enabled": {
+			"type": "boolean",
+			"default": true,
+			"labelKey": "Mod enabled",
+			"descriptionKey": "Turn the mod off without unsubscribing. Stops all button tracking and repair."
+		},
+		"releaseOnLeave": {
+			"type": "boolean",
+			"default": true,
+			"labelKey": "Release when the cursor leaves the window",
+			"descriptionKey": "Releases every held button when the cursor leaves the game window, the way the game already does for the left button. Turn this off if you want to keep holding a button while dragging past the window edge."
+		},
+		"notify": {
+			"type": "boolean",
+			"default": true,
+			"labelKey": "Notify on the first fix",
+			"descriptionKey": "Shows a toast the first time a stuck button is released, so you know the mod is doing something. Later fixes are logged to the console only."
+		},
+		"logEvents": {
+			"type": "boolean",
+			"default": false,
+			"labelKey": "Log mouse events",
+			"descriptionKey": "Writes every press, release and repair to the developer console. Only useful when reporting a button that still sticks."
+		}
+	}
+}

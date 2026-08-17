@@ -28,6 +28,7 @@ Tested, reverted, documented — do not spend the afternoon on it again.
 | `steam-turbine-mk2` | `uolkx.steam-turbine-mk2` | second-tier steam turbine, ×N energy per steam | 3783707406 |
 | `atomic-age` | `uolkx.atomic-age` | nuclear chain: acid chemistry, uranium fuel cycle, reactor + turbine sections | 3784544373 |
 | `map-studio` | `uolkx.map-studio` | seed-based world generator, writes .custommap and plays it | not published |
+| `stuck-mouse-fix` | `uolkx.stuck-mouse-fix` | replays mouse releases the game misses, so a button cannot stay held | 3784803741 |
 
 Keep this table current — it is the only place the Workshop ids are written down
 outside each mod's own `workshop.json`.
@@ -114,6 +115,46 @@ catches a surface-maths change pushing the spawn cell into rock.
 
 The generator is pure JS over an `ImageData`, so it runs headless: that is how the ore density and
 the cave threshold were tuned, and how the relief slider was caught doing nothing on 1024 maps.
+
+## Mouse input (`stuck-mouse-fix`)
+
+The game holds each mouse button in a state machine at `session.input.keys`
+(`MouseLeft` / `MouseMiddle` / `MouseRight`, values `Up 1, Down 2, Pressed 3,
+Released 4, All 5`), pumped once per frame: `Down → Pressed`, `Released|All → Up`.
+Consumers poll it — the vacuum's shoot-out reads `input.keys.MouseRight` on every
+frame — so a key left at `Pressed` sprays forever.
+
+**Press and release are not registered on the same element**: `mousedown` on the
+canvas, `mouseup` on `document.body`. Three consequences worth remembering:
+
+- **On macOS the right button sends no release event at all** — measured from a log
+  of the running game. Left button: `pointerup` then `mouseup`. Right button:
+  `mousedown`, `contextmenu` raised from that same press, then nothing — no
+  `mouseup`, no `pointerup`, no `auxclick`, not even to a capture listener on
+  `window`. **Tried and does not work:** `preventDefault()` on the right-button
+  `mousedown` (the usual advice) neither suppresses `contextmenu` nor restores the
+  release; cancelling `contextmenu` is what the game already does; and
+  `electron-main.js` registers no `context-menu` handler, so nothing in the app is
+  raising a menu. From the renderer that release is unobservable — the `buttons`
+  bitmask on the next pointer event is the only mechanism, which means a release
+  with the mouse perfectly still cannot be seen at all.
+- The body's `mouseleave` handler resets `MouseLeft` **by name** and leaves the
+  other two held. Leaving the window with the right button down sticks it.
+- A release that never bubbles to `document.body` — swallowed by an overlay's
+  `stopPropagation`, or reported under a different button number than the press —
+  never updates anything.
+
+`api.input.resetMouseState()` does **not** help: it only clears
+`mouse.clicked/pressed/released` and never touches `input.keys`. The mod repairs it
+from the DOM instead, dispatching the missing `mouseup` on `document.body`, so the
+key leaves the held state through the game's own code and `released` handlers still
+run. `npm run test:stuck-mouse-fix` runs the mod against a replica of those three
+listeners plus the frame pump; each case also asserts the **unmodded** replica stays
+stuck, which is what keeps the mod honest if a patch fixes the game.
+
+`api.settings.get` rebuilds and clamps the whole settings object on every call —
+cache the values and refresh from `settings.onChange` before reading them in a
+`mousemove` handler.
 
 ## Mod structure
 

@@ -12,6 +12,7 @@
     "sync:to-game": "node scripts/sync.js --to-game",
     "test:map-studio": "node docs/map-studio/test.mjs",
     "test:save-doctor": "node docs/save-doctor/test-synthetic.mjs",
+    "test:stuck-mouse-fix": "node scripts/test-stuck-mouse-fix.mjs",
     "validate": "node scripts/validate.js"
   },
   "repository": {
