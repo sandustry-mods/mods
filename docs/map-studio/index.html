@@ -239,7 +239,7 @@ kbd {
         <button id="btnExport" class="primary">Download .custommap</button>
         <button id="btnImport">Open a .custommap</button>
         <input type="file" id="file" accept=".custommap,application/json" hidden>
-        <p class="note" id="exportNote">Put the file in your Sandustry <code>custom_maps</code> folder, then start it from the in-game map browser.</p>
+        <p class="note" id="exportNote">Put the file in your Sandustry <code>custom_maps</code> folder, keeping its name, then open the in-game panel with Alt+K and press play next to it.</p>
       </div>
     </section>
   </aside>
@@ -909,7 +909,10 @@ kbd {
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
-    a.download = payload.name.replace(/[^\w.-]+/g, "_") + ".custommap";
+    // The file name is not cosmetic: the game loads a map by opening
+    // `<id>.custommap`, so a file named after the map would be listed and then
+    // fail to open. Name it after the id and let the browser show the name.
+    a.download = payload.id + ".custommap";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -917,7 +920,7 @@ kbd {
 
     busy(false);
     el.exportNote.className = "note good";
-    el.exportNote.textContent = "Saved. Put it in the custom_maps folder of your Sandustry user data, then start it from the in-game map browser.";
+    el.exportNote.textContent = "Saved as " + payload.id + ".custommap. Put it in the custom_maps folder of your Sandustry user data without renaming it, then open the in-game panel with Alt+K and press play next to it.";
   }
 
   // ---------------------------------------------------------------- import

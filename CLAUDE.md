@@ -77,6 +77,13 @@ before touching that mod, because none of it is in the mod API:
 - Started by navigating to `?custom_map=<id>`. That path **skips procedural generation
   entirely**, which is why the mod never needs the game's own generator. Sibling params on the
   same boot mechanism: `new_game`, `seed=`, `name=`, `external_map=`.
+- **`list` and `load` disagree about what identifies a map.** `custom-map-list` reads the
+  metadata line of every `*.custommap` in the folder, so any filename is listed;
+  `custom-map-load(id)` opens `sanitizeFileName(id) + ".custommap"`. A file whose name is not
+  its own id therefore appears in the browser and then fails to open, with nothing to see but a
+  dead click. The editor's download is named after the id for this reason, and
+  `npm run test:map-studio` asserts it as text — the failure is otherwise invisible until
+  someone tries to play.
 - The game's own browse/play/delete screen exists and is gated on
   `gameConfig.customMaps.showCustomMaps`, which ships `false`. Writing it live unhides it, then
   `session.windows.customMapsScreen.open = true` + `ui.update(27)` opens it.

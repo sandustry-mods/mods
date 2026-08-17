@@ -130,5 +130,19 @@ ok(clamped.biome === "temperate", "an unknown biome falls back instead of throwi
 ok(clamped.caves <= 1 && clamped.water >= 0 && clamped.soil >= 0.01, "sliders are clamped");
 ok(clamped.width % 64 === 0, "sizes stay on whole chunks");
 
+// --- 7. the exported file name -------------------------------------------
+
+// The game loads a map by opening `<id>.custommap` (custom-map-load in
+// electron-main.js takes an id and builds the path from it), while the map
+// browser lists whatever it finds by reading each file's metadata line. Name the
+// download after the map instead of its id and it appears in the list and then
+// refuses to open - so this is checked as text, the same way the generator copy
+// is, because nothing else would catch it until someone tried to play.
+const editor = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+ok(
+	/a\.download\s*=\s*payload\.id\s*\+\s*"\.custommap"/.test(editor),
+	"the exported file is named after the map id, which is how the game finds it",
+);
+
 console.log(`\n${failures === 0 ? "all passing" : failures + " of " + checks + " checks failed"}`);
 process.exit(failures === 0 ? 0 : 1);
