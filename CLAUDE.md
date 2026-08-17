@@ -279,6 +279,20 @@ creates new items as **Unlisted** — visibility has to be switched to Public ma
 the Workshop page. Bump `version` before re-uploading an existing mod. New items take a
 while to appear in Workshop listings; the direct link works immediately.
 
+**Editing the title on the Workshop page does not stick.** Two items carry hand-edited
+titles that `modinfo.json` does not know about — `thermal-power` is listed as *Electric
+Thermal Buffers UPDATED* and `stuck-mouse-fix` as *Stuck Mouse Button Fix MacOS*. The
+next upload reads `name` from the manifest and silently reverts both. If a suffix is
+meant to stay, it belongs in `modinfo.json`; if it was a one-off shout, expect to lose it.
+
+**The Workshop copy drifts from the repo, and nothing warns you.** As of 2026-08-17 the
+live listing for `stuck-mouse-fix` is **0.2.0** while the repo is at 0.3.0 — and 0.2.0's
+description still advertises cancelling the right-button press as the fix for the cause,
+which 0.3.0 documents as measured and *not working*. A stale description is worse than an
+old build: it is instructions to do the wrong thing. Checking is one line — fetch
+`https://steamcommunity.com/sharedfiles/filedetails/?id=<id>` and grep it for a sentence
+from the current description.
+
 ## Reference
 
 - `~/sandkit.d.ts` — typed API surface (284 main + 88 worker methods)
